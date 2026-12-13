@@ -144,6 +144,10 @@ test("mobile touch and keyboard navigation", async ({ browser, baseURL }) => {
     isMobile: true,
     reducedMotion: "reduce",
   });
+  phone.on("pageerror", (e) => errors.push(e.message));
+  phone.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
   await phone.goto("/");
   await phone.locator('.marker[aria-label="Bank Sampah"]').tap();
   await expect(phone.locator(".place h2")).toHaveText("Bank Sampah");
@@ -173,4 +177,7 @@ test("fallback list without WebGL", async ({ page: p }) => {
     .filter({ hasText: "Bank Sampah" })
     .click();
   await expect(p.locator(".place a")).toBeVisible();
+  await p.locator(".place a").click();
+  await p.locator(".list button").first().click();
+  await expect(p.locator(".detail h3")).toHaveText("Bank Sampah Lestari");
 });
