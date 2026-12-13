@@ -13,6 +13,7 @@ Prototipe frontend interaktif untuk XI PPLG 3. Jelajahi enam fasilitas di kota 3
 - [Menjalankan demo](#menjalankan-demo)
 - [Arsitektur dan panduan demo](docs/TECHNICAL.md)
 - [Pengujian dan performa](docs/QA.md)
+- [Audit 23 tampilan dan perbandingan desain](docs/UX.md)
 
 - [Project Overview](#project-overview)
 - [Background & Problem Statement](#background--problem-statement)
