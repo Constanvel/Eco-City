@@ -1,0 +1,113 @@
+import {
+  BookOpen,
+  Landmark,
+  Recycle,
+  Trees,
+  Users,
+  Trash2,
+  NotebookPen,
+  Trophy,
+  Calculator,
+  Search,
+  Library,
+  Sprout,
+  Heart,
+  CircleHelp,
+  Bookmark,
+  LayoutDashboard,
+  Info,
+  Medal,
+  UserCircle2,
+  Layers,
+  Compass,
+} from "lucide-react";
+export const pages = {
+  home: ["Jelajahi", Compass],
+  bank: ["Bank Sampah", Landmark],
+  tracker: ["Catatan Sampah", NotebookPen],
+  challenge: ["Eco Challenge", Sprout],
+  quiz: ["Kuis Sampah", CircleHelp],
+  search: ["Cari Sampah", Search],
+  calculator: ["Kalkulator", Calculator],
+  points: ["Eco Points", Medal],
+  leaderboard: ["Peringkat", Trophy],
+  learn: ["Edukasi", BookOpen],
+  categories: ["Kategori Sampah", Layers],
+  sorting: ["Panduan Memilah", Trash2],
+  ideas: ["Ide Daur Ulang", Recycle],
+  impact: ["Dampak Sampah", Heart],
+  articles: ["Artikel & Eco Tips", Library],
+  saved: ["Artikel Tersimpan", Bookmark],
+  community: ["Komunitas", Users],
+  dashboard: ["Dashboard", LayoutDashboard],
+  profile: ["Profil", UserCircle2],
+  about: ["Tentang EcoCity", Info],
+} as const;
+export type Page = keyof typeof pages;
+export const routes = Object.keys(pages) as Page[];
+export const publicPages: Page[] = [
+  "home",
+  "about",
+  "bank",
+  "learn",
+  "categories",
+  "sorting",
+  "ideas",
+  "impact",
+  "articles",
+];
+export const spots = [
+  {
+    title: "Pusat Edukasi",
+    key: "learn",
+    icon: BookOpen,
+    color: "#397ce0",
+    type: "Learn",
+    text: "Kenali prinsip 3R dan cara mengelola sampah dari rumah.",
+  },
+  {
+    title: "Bank Sampah",
+    key: "bank",
+    icon: Landmark,
+    color: "#008855",
+    type: "Act",
+    text: "Cari fasilitas dan lihat material yang diterima di peta simulasi.",
+  },
+  {
+    title: "Taman Eco",
+    key: "challenge",
+    icon: Trees,
+    color: "#549b24",
+    type: "Act",
+    text: "Ambil tantangan dan laporkan aksi hijau pertamamu.",
+  },
+  {
+    title: "Pusat Daur Ulang",
+    key: "ideas",
+    icon: Recycle,
+    color: "#e77922",
+    type: "Learn",
+    text: "Ubah kemasan bekas menjadi barang yang berguna.",
+  },
+  {
+    title: "Balai Komunitas",
+    key: "community",
+    icon: Users,
+    color: "#8059ce",
+    type: "Share",
+    text: "Bagikan aksi lingkungan dan baca cerita warga.",
+  },
+  {
+    title: "Pusat Pemilahan",
+    key: "sorting",
+    icon: Trash2,
+    color: "#058f9a",
+    type: "Learn",
+    text: "Ikuti langkah pemilahan sesuai jenis sampah.",
+  },
+] as const;
+export type Spot = (typeof spots)[number];
+export const match = (label: string, query: string) =>
+  label.toLowerCase().includes(query.trim().toLowerCase());
+export const reduced = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
