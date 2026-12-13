@@ -22,7 +22,7 @@ function Stage({
   markers,
   fail,
 }: SceneProps & { markers: HTMLButtonElement[] }) {
-  const { camera, gl, invalidate, size } = useThree();
+  const { camera, gl, invalidate, size, setDpr } = useThree();
   useEffect(() => {
     if (camera instanceof T.PerspectiveCamera) {
       camera.fov = size.width < 680 ? 49 : 37;
@@ -89,6 +89,27 @@ function Stage({
       clearInterval(timer);
     };
   }, [gl, light, invalidate, model]);
+  useEffect(() => {
+    let restore: number | undefined;
+    function moving() {
+      if (restore === undefined) {
+        model.motion(true);
+        setDpr(light ? 0.6 : 0.75);
+      }
+      clearTimeout(restore);
+      restore = window.setTimeout(() => {
+        model.motion(false);
+        setDpr(light ? 0.72 : Math.min(window.devicePixelRatio, 1.5));
+        restore = undefined;
+        invalidate();
+      }, 240);
+    }
+    orbit.addEventListener("change", moving);
+    return () => {
+      orbit.removeEventListener("change", moving);
+      clearTimeout(restore);
+    };
+  }, [orbit, light, model, setDpr, invalidate]);
   const initialized = useRef(false);
   useEffect(() => {
     const damping = orbit.enableDamping;

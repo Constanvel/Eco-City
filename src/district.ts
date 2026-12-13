@@ -22,7 +22,11 @@ export function district(light = false) {
     wood = "#c17c47";
   const cube = new T.BoxGeometry();
   const round = new T.CylinderGeometry(1, 1, 1, 32);
-  const foliage = new T.IcosahedronGeometry(1, light ? 0 : 1);
+  const foliage = new T.IcosahedronGeometry(1, 1);
+  // Reuse the same instance transforms at both levels of detail.
+  const sparse = new T.IcosahedronGeometry(1, 0);
+  sparse.setAttribute("normal", sparse.getAttribute("position").clone());
+  const crowns: T.InstancedMesh[] = [];
   const batches = new Map<
     T.BufferGeometry,
     { matrix: T.Matrix4; color: T.Color }[]
@@ -193,9 +197,10 @@ export function district(light = false) {
       )
         continue;
       if (!near) {
-        if (light && Math.hypot(x, z) > 90) continue;
         const h = 2 + rand() ** 3 * 21;
-        put(x, 0, z, 10, h, 9, pick([white, "#dde8de", "#c1dce1"]));
+        const facade = pick([white, "#dde8de", "#c1dce1"]);
+        if (light && Math.hypot(x, z) > 90) continue;
+        put(x, 0, z, 10, h, 9, facade);
         for (let t = 1; t < h; t += 1.4)
           put(x, t, z, 10.1, 0.65, 9.1, "#8eacb8");
         continue;
@@ -427,6 +432,10 @@ export function district(light = false) {
         mesh.setMatrixAt(i, matrix);
         mesh.setColorAt(i, color);
       });
+      if (geo === foliage) {
+        crowns.push(mesh);
+        if (light) mesh.geometry = sparse;
+      }
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       city.add(mesh);
@@ -467,8 +476,14 @@ export function district(light = false) {
   return {
     city,
     animate,
+    motion(moving: boolean) {
+      for (const mesh of crowns)
+        mesh.geometry = light || moving ? sparse : foliage;
+    },
     dispose() {
       texture.dispose();
+      sparse.dispose();
+      foliage.dispose();
       city.traverse((obj) => {
         if (obj instanceof T.Mesh) {
           obj.geometry.dispose();
