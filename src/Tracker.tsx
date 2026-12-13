@@ -1,3 +1,4 @@
+import { Item, Seed, tint } from "./Art";
 import { useState } from "react";
 import { Camera, Trash2, Pencil } from "lucide-react";
 import { categories, update, sum, type RecordItem } from "./state";
@@ -67,7 +68,8 @@ export function Tracker({ records }: { records: RecordItem[] }) {
   return (
     <div className="grid reading">
       <section className="stack">
-        <div className="line">
+        <div className="line tally">
+          <Item id={category ? categories.indexOf(category) : 10} />
           <h2>{sum(rows)} kg</h2>
           <span>{rows.length} catatan</span>
         </div>
@@ -87,9 +89,37 @@ export function Tracker({ records }: { records: RecordItem[] }) {
             <option key={c}>{c}</option>
           ))}
         </select>
-        {!rows.length && <p>Belum ada catatan yang sesuai.</p>}
+        {!rows.length && (
+          <div className="empty">
+            <Seed />
+            <h3>
+              {records.length
+                ? "Tidak ada yang cocok"
+                : "Catat sampah pertamamu"}
+            </h3>
+            <p>
+              {records.length
+                ? "Coba ubah kata kunci atau kategori."
+                : "Isi nama benda dan beratnya untuk melihat total di sini."}
+            </p>
+            <button
+              className="secondary"
+              onClick={() =>
+                document
+                  .querySelector<HTMLInputElement>("input[name=name]")
+                  ?.focus()
+              }
+            >
+              Tambah catatan
+            </button>
+          </div>
+        )}
         {rows.map((r) => (
-          <div className="panel stack" key={r.id}>
+          <div
+            className="panel stack record"
+            key={r.id}
+            style={tint(categories.indexOf(r.category))}
+          >
             <div className="line">
               <h3>
                 {r.name} · {r.weight} kg
