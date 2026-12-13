@@ -234,6 +234,10 @@ function App() {
             <span>SDG 11 · Sustainable Cities and Communities</span>
             <Link to="/about">Tentang EcoCity</Link>
           </div>
+          <p className="wrap developer-credits">
+            <strong lang="en">Created by</strong>
+            Constantine Rainer · Nilna · Akselle
+          </p>
         </footer>
       </div>
       <nav className="dock">
