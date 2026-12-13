@@ -197,6 +197,16 @@ function App() {
         <main>
           {page === "home" ? (
             <Home />
+          ) : !restricted && page === "bank" ? (
+            <div className="bank-page view-bank" key={page}>
+              <Suspense
+                fallback={
+                  <p className="bank-loading">Memuat penjelajah peta…</p>
+                }
+              >
+                <MapView />
+              </Suspense>
+            </div>
           ) : (
             <div
               className={"wrap inner view-" + (restricted ? "auth" : page)}
@@ -217,8 +227,6 @@ function App() {
               <Suspense fallback={<p>Membuka halaman…</p>}>
                 {restricted ? (
                   <Login />
-                ) : page === "bank" ? (
-                  <MapView />
                 ) : publicPages.includes(page) || page === "saved" ? (
                   <Education page={page} />
                 ) : (
