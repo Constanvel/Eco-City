@@ -4,7 +4,15 @@ Smart Waste Management & Education Platform
 
 > “Small Actions, Cleaner Cities, Better Future.”
 
+![Panorama EcoCity 3D](docs/screenshots/desktop.webp)
+
+Prototipe frontend interaktif untuk XI PPLG 3. Jelajahi enam fasilitas di kota 3D atau pilih Semua fitur untuk membuka simulasi secara langsung. Sesi, foto, catatan, dan poin tersimpan di browser.
+
 ## Daftar Isi
+
+- [Menjalankan demo](#menjalankan-demo)
+- [Arsitektur dan panduan demo](docs/TECHNICAL.md)
+- [Pengujian dan performa](docs/QA.md)
 
 - [Project Overview](#project-overview)
 - [Background & Problem Statement](#background--problem-statement)
@@ -21,6 +29,28 @@ Smart Waste Management & Education Platform
 - [Project Scope & Limitations](#project-scope--limitations)
 - [Development Status](#development-status)
 - [Project Information](#project-information)
+
+## Menjalankan demo
+
+Lingkungan pengujian menggunakan Node.js 24 dan npm 12. Jalankan dari root repositori.
+
+```sh
+npm ci
+npm run dev
+```
+
+Buka alamat lokal yang dicetak Vite. Pilih Masuk, lalu Masuk demo sebagai Ayu. Pilih Profil → Reset Demo Data untuk memulai ulang seluruh profil di browser ini.
+
+```sh
+npm run lint
+npm test
+npm run build
+npx playwright install chromium --only-shell
+npm run e2e
+npm run preview
+```
+
+Untuk hosting statis, gunakan perintah build dan direktori keluaran `dist`. HashRouter mendukung tautan langsung seperti `/#/bank` tanpa aturan rewrite. Seluruh peta dan aset tersedia lokal.
 
 ## Project Overview
 
@@ -55,7 +85,7 @@ EcoCity ditujukan bagi pelajar, mahasiswa, dan masyarakat umum. Fokus utamanya a
 
 ## Product Features
 
-Katalog berikut memuat 20 fitur yang direncanakan dalam PRD. Kolom cakupan menjelaskan fungsi dan batas tiap fitur. Status repositori dicatat di bagian [Development Status](#development-status).
+Katalog berikut memuat 20 fitur dari PRD dalam bentuk simulasi frontend. Kolom cakupan menjelaskan fungsi dan batas tiap fitur. Status repositori dicatat di bagian [Development Status](#development-status).
 
 ### Public Features
 
@@ -106,7 +136,7 @@ Pengelola website menyiapkan dan memperbarui data lokasi bank sampah serta konte
 | Submenu Education | Waste Categories, Waste Sorting Guide, Articles & Eco Tips, Recycle Ideas, dan Waste Impact Information |
 | Setelah login | Dashboard, My Waste Tracker, Waste Quiz, Eco Challenge, Eco Points, Saved Articles, Community Sharing, dan Profile |
 
-Community tercantum di menu utama, sementara Community Sharing memerlukan login. Profile tercantum di rancangan menu setelah login tanpa rincian fungsi di PRD.
+Community tercantum di menu utama, sementara Community Sharing memerlukan login. Profil menyediakan akses ke Dashboard, Keluar dan Reset Demo Data.
 
 1. Pengunjung membuka Home dan dapat menjelajahi Education atau mencari informasi bank sampah melalui Waste Bank.
 2. Pengunjung membuat akun atau masuk melalui Login/Register untuk mengakses fitur akun.
@@ -115,17 +145,14 @@ Community tercantum di menu utama, sementara Community Sharing memerlukan login.
 
 ## Technology Stack
 
-Teknologi berikut tercantum dalam rancangan produk.
-
-| Teknologi | Peran |
+| Teknologi | Fungsi dalam showcase |
 | --- | --- |
-| HTML | Menyusun struktur halaman website. |
-| CSS | Mengatur tampilan dan desain website. |
-| JavaScript | Menangani interaksi pada website. |
-| PHP / Laravel | Mengelola proses dan sistem website. |
-| MySQL | Menyimpan data pengguna, artikel, catatan sampah, kuis, dan aktivitas lain. |
-| Leaflet / OpenStreetMap | Menampilkan peta lokasi bank sampah. |
-| Chart.js | Menampilkan grafik statistik catatan sampah pengguna. |
+| React, TypeScript, Vite, React Router | Antarmuka, pemeriksaan tipe, build statis, dan navigasi hash. |
+| CSS, Plus Jakarta Sans, Radix Dialog, Lucide | Tata letak responsif, tipografi, dialog, dan ikon. |
+| Three.js dan React Three Fiber | Kota prosedural, gerak kendaraan, turbin, kontrol kamera, dan pilihan fasilitas. |
+| MapLibre GL JS dan GeoJSON lokal | Peta ilustratif dengan penanda, pencarian, dan perspektif 3D. |
+| Zustand dan LocalStorage | Profil simulasi dan aktivitas per browser. |
+| Vitest, ESLint dan Playwright | Pengujian logika, pemeriksaan kode, dan pengujian browser. |
 
 ## Project Scope & Limitations
 
@@ -136,7 +163,7 @@ Teknologi berikut tercantum dalam rancangan produk.
 
 ## Development Status
 
-Pada pemeriksaan 13 Desember 2026, repositori awal hanya memuat README. Ke-20 fitur dan teknologi di atas berstatus rencana. Implementasi frontend, backend, dan fitur produk belum terverifikasi di repositori ini.
+Showcase mengimplementasikan 20 fitur sebagai simulasi lokal. Profil, leaderboard dan fasilitas bersifat fiktif. Berbagi di komunitas hanya berlaku pada profil aktif. Data bisa hilang saat penyimpanan situs dibersihkan. Lihat [hasil pengujian](docs/QA.md) untuk batas perangkat dan cakupan verifikasi.
 
 ## Project Information
 
