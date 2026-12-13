@@ -127,12 +127,46 @@ test("all routes fit desktop, tablet and phone", async ({ page: p }) => {
     if (!publicPages.includes(route))
       await expect(p.locator("main h1")).not.toHaveText("Masuk ke EcoCity");
     await expect(p.getByText("Membuka halaman…")).toHaveCount(0);
-    for (const width of [1440, 768, 390, 320]) {
+    for (const width of [
+      1920, 1440, 1280, 1024, 851, 850, 768, 390, 360, 320,
+    ]) {
       await p.setViewportSize({ width, height: 844 });
       expect(
-        await p.evaluate(() => document.documentElement.scrollWidth),
+        await p.evaluate(() =>
+          Math.max(
+            document.documentElement.scrollWidth,
+            document.querySelector(".viewport")!.scrollWidth,
+          ),
+        ),
         route + " " + width,
       ).toBeLessThanOrEqual(width);
+      if (route === "calculator") {
+        const unitsFit = await p
+          .locator(".counter span")
+          .evaluateAll(
+            (units) =>
+              units.length === 5 &&
+              units.every(
+                (el) =>
+                  el.clientHeight <=
+                  Math.ceil(parseFloat(getComputedStyle(el).lineHeight)),
+              ),
+          );
+        expect(unitsFit, "kg " + width).toBe(true);
+      }
+      const mobile = width <= 850;
+      const nav = await p.evaluate(() => {
+        const rect = (selector: string) =>
+          document.querySelector(selector)!.getBoundingClientRect();
+        return {
+          dock: rect(".dock").width > 0,
+          header: rect("header nav").width > 0,
+          overlap: rect(".viewport").bottom > rect(".dock").top,
+        };
+      });
+      expect(nav.dock).toBe(mobile);
+      expect(nav.header).toBe(!mobile);
+      if (mobile) expect(nav.overlap).toBe(false);
     }
   }
 });
@@ -158,6 +192,9 @@ test("mobile touch and keyboard navigation", async ({ browser, baseURL }) => {
   await phone.getByLabel("Semua fitur").tap();
   await phone.keyboard.press("Escape");
   await expect(phone.getByRole("dialog")).toHaveCount(0);
+  await phone.goto("/#/sorting");
+  await phone.getByRole("button", { name: "Organik", exact: true }).tap();
+  await expect(phone.getByText("Tepat! Organik")).toBeVisible();
   await phone.close();
 });
 test("fallback list without WebGL", async ({ page: p }) => {
@@ -180,4 +217,58 @@ test("fallback list without WebGL", async ({ page: p }) => {
   await p.locator(".place a").click();
   await p.locator(".list button").first().click();
   await expect(p.locator(".detail h3")).toHaveText("Bank Sampah Lestari");
+});
+
+test("practice supports drag, retry, keyboard, reference and completion", async ({
+  page: p,
+}) => {
+  await p.goto("/#/sorting");
+  await click(p, "Buka panduan");
+  await expect(p.locator(".reference section")).toHaveCount(5);
+  await click(p, "Kembali ke latihan");
+  const bins = p.locator(".bins button");
+  await bins.nth(2).click();
+  await expect(p.getByText("Coba tempat lain")).toBeVisible();
+  await p.locator(".object").dragTo(bins.first());
+  await expect(p.getByText("Tepat! Organik")).toBeVisible();
+  await click(p, "Lanjut");
+  for (const i of [2, 4, 1, 3]) {
+    await bins.nth(i).press("Enter");
+    await click(p, i === 3 ? "Selesai" : "Lanjut");
+  }
+  await expect(p.getByText("Semua benda terpilah!")).toBeVisible();
+  await click(p, "Latihan lagi");
+  await expect(p.getByText("Kulit pisang", { exact: true })).toBeVisible();
+  await p.goto("/#/learn");
+  for (const [i, title] of ["Reduce", "Reuse", "Recycle"].entries()) {
+    await p.locator(".options button").filter({ hasText: title }).click();
+    if (i < 2) await click(p, "Lanjut");
+  }
+  await expect(p.getByText("3 dari 3 dipahami")).toBeVisible();
+});
+test("decimal composition, controls, reset and a personal ranking", async ({
+  page: p,
+}) => {
+  await signIn(p);
+  await p.goto("/#/calculator");
+  await p.getByLabel("Organik (kg)", { exact: true }).fill("0,125");
+  await p.getByLabel("Kertas (kg)", { exact: true }).fill("0.375");
+  await expect(p.getByText("Total 0.5 kg")).toBeVisible();
+  await expect(p.getByText("75%")).toBeVisible();
+  await p.getByLabel("Tambah Kertas").click();
+  await expect(p.getByText("Total 0.6 kg")).toBeVisible();
+  await p.getByLabel("Kurangi Kertas").click();
+  await click(p, "Kosongkan");
+  await expect(p.getByText("Total 0 kg")).toBeVisible();
+  await p.goto("/#/challenge");
+  for (let i = 0; i < 2; i++) {
+    await click(p, "Pilih");
+    await p.locator("textarea").fill("Aksi di rumah");
+    await click(p, "Laporkan selesai");
+  }
+  await p.goto("/#/leaderboard");
+  await expect(p.locator(".rank2")).toContainText("Ayu");
+  await expect(p.locator(".mine")).toContainText("50 poin");
+  await p.goto("/#/points");
+  await expect(p.locator(".unlocked")).toHaveCount(1);
 });
