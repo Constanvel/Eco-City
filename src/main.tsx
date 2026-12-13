@@ -22,6 +22,8 @@ import Explorer from "./Explorer";
 import Education, { Articles } from "./Education";
 import "./style.css";
 import "./pages.css";
+import "./play.css";
+import "./experience.css";
 
 const Activity = lazy(() => import("./Activity"));
 const MapView = lazy(() => import("./MapView"));
@@ -143,7 +145,8 @@ function Home() {
   );
 }
 function App() {
-  const path = useLocation().pathname.slice(1);
+  const location = useLocation();
+  const path = location.pathname.slice(1);
   const page = routes.find((k) => k === path) ?? "home";
   const user = useDemo((s) => s.active),
     navigate = useNavigate();
@@ -157,7 +160,8 @@ function App() {
   useEffect(() => {
     document.title = pages[page][0] + " — EcoCity";
     window.scrollTo(0, 0);
-  }, [page, restricted]);
+    document.querySelector(".viewport")?.scrollTo(0, 0);
+  }, [page, restricted, location.search]);
   const active = (key: Page) =>
     page === key ||
     (key === "learn" &&
@@ -165,64 +169,73 @@ function App() {
   const profile = user ? "profile" : "dashboard";
   return (
     <>
-      <header>
-        <div className="wrap">
-          <Brand />
-          <nav>
-            {nav.map(([k, label, Icon]) => (
-              <Link className={active(k) ? "active" : ""} key={k} to={"/" + k}>
-                <Icon />
-                {label}
+      <div className="viewport">
+        <header>
+          <div className="wrap">
+            <Brand />
+            <nav>
+              {nav.map(([k, label, Icon]) => (
+                <Link
+                  className={active(k) ? "active" : ""}
+                  key={k}
+                  to={"/" + k}
+                >
+                  <Icon />
+                  {label}
+                </Link>
+              ))}
+            </nav>
+            <div className="actions">
+              <Directory />
+              <Link className="primary" to={"/" + profile}>
+                <UserRound />
+                {user ? "Profil" : "Masuk"}
               </Link>
-            ))}
-          </nav>
-          <div className="actions">
-            <Directory />
-            <Link className="primary" to={"/" + profile}>
-              <UserRound />
-              {user ? "Profil" : "Masuk"}
-            </Link>
-          </div>
-        </div>
-      </header>
-      <main>
-        {page === "home" ? (
-          <Home />
-        ) : (
-          <div className="wrap inner" key={page}>
-            <div className="line">
-              <button
-                className="more"
-                onClick={() =>
-                  history.state?.idx ? navigate(-1) : navigate("/")
-                }
-              >
-                <ChevronLeft /> Kembali
-              </button>
-              <Directory all />
             </div>
-            <h1>{restricted ? "Masuk ke EcoCity" : pages[page][0]}</h1>
-            <Suspense fallback={<p>Membuka halaman…</p>}>
-              {restricted ? (
-                <Login />
-              ) : page === "bank" ? (
-                <MapView />
-              ) : publicPages.includes(page) || page === "saved" ? (
-                <Education page={page} />
-              ) : (
-                <Activity page={page} />
-              )}
-            </Suspense>
           </div>
-        )}
-      </main>
-      <footer>
-        <div className="wrap line">
-          <Brand />
-          <span>SDG 11 · Sustainable Cities and Communities</span>
-          <Link to="/about">Tentang EcoCity</Link>
-        </div>
-      </footer>
+        </header>
+        <main>
+          {page === "home" ? (
+            <Home />
+          ) : (
+            <div
+              className={"wrap inner view-" + (restricted ? "auth" : page)}
+              key={page}
+            >
+              <div className="line">
+                <button
+                  className="more"
+                  onClick={() =>
+                    history.state?.idx ? navigate(-1) : navigate("/")
+                  }
+                >
+                  <ChevronLeft /> Kembali
+                </button>
+                <Directory all />
+              </div>
+              <h1>{restricted ? "Masuk ke EcoCity" : pages[page][0]}</h1>
+              <Suspense fallback={<p>Membuka halaman…</p>}>
+                {restricted ? (
+                  <Login />
+                ) : page === "bank" ? (
+                  <MapView />
+                ) : publicPages.includes(page) || page === "saved" ? (
+                  <Education page={page} />
+                ) : (
+                  <Activity page={page} />
+                )}
+              </Suspense>
+            </div>
+          )}
+        </main>
+        <footer>
+          <div className="wrap line">
+            <Brand />
+            <span>SDG 11 · Sustainable Cities and Communities</span>
+            <Link to="/about">Tentang EcoCity</Link>
+          </div>
+        </footer>
+      </div>
       <nav className="dock">
         {[
           ...nav.slice(0, 2),

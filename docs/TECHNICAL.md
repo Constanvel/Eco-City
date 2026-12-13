@@ -6,8 +6,8 @@
 
 1. Di Jelajahi, seret kota untuk mengorbit, gunakan tombol zoom atau roda mouse, dan geser dengan tombol kanan untuk pan. Pada layar sentuh, gunakan satu jari untuk memutar dan dua jari untuk pan atau pinch. Ikon layar penuh memperluas kota hingga memenuhi viewport. Tombol panah melingkar mengembalikan kamera.
 2. Pilih Bank Sampah di kota. Buka peta, aktifkan perspektif 3D, lalu pilih material dan penanda. Fasilitas, alamat, kontak, dan koordinat adalah data demo.
-3. Di Belajar, baca panduan pemilahan. Buka kuis, masuk sebagai Ayu, lalu jawab lima pertanyaan. Periksa poin di Dashboard.
-4. Pilih Catatan Sampah. Tambah, cari dan ubah catatan. Muat ulang halaman untuk memeriksa data lokal.
+3. Di Belajar, pilih salah satu prinsip 3R dan cocokkan dengan contoh. Buka Panduan Memilah, seret atau pilih wadah untuk setiap benda. Panduan referensi dapat dibuka sejak awal. Buka kuis, masuk sebagai Ayu, lalu jawab lima pertanyaan. Periksa poin di Dashboard, lalu buka Peringkat dan Koleksi lencana.
+4. Pilih Catatan Sampah. Tambah, cari dan ubah catatan. Muat ulang halaman untuk memeriksa data lokal. Di Kalkulator, coba 0,125 kg organik dan 0,375 kg kertas. Grafik menunjukkan 25% dan 75%.
 5. Pilih Eco Challenge, tulis laporan atau pilih foto. Periksa riwayat dan lencana. Buat postingan komunitas, lalu beri like dan komentar.
 6. Buka Profil untuk keluar atau pilih Reset Demo Data dan konfirmasi. Reset mengembalikan semua profil ke kondisi awal dengan satu akun fiktif Ayu dan dua postingan contoh.
 
@@ -32,10 +32,12 @@ Label disaring berdasarkan bidang pandang, tabrakan antarlabel, dan ruang kontro
 | src/Explorer.tsx, src/City.tsx | Pencarian, penyaringan, panel lokasi, kontrol kamera, interpolasi dan proyeksi penanda ke layar. |
 | src/district.ts | Geometri, vegetasi, jalan, bangunan, bayangan, lalu lintas dan turbin. |
 | src/MapView.tsx | GeoJSON lokal, MapLibre, filter fasilitas, penanda dan panel detail. |
-| src/Education.tsx | Katalog edukasi, artikel, 3R dan data pencarian. |
+| src/Education.tsx, src/Sorting.tsx, src/materials.ts | Materi 3R, latihan pemilahan, referensi kategori dan artikel. |
+| src/Calculator.tsx, src/Rewards.tsx | Komposisi berdasarkan input, urutan peringkat dan koleksi lencana. |
+| src/Art.tsx | Ilustrasi SVG untuk materi, wadah, avatar, lencana dan pendamping belajar. |
 | src/state.ts, src/Login.tsx | Profil fiktif, sesi, riwayat, perhitungan poin dan reset. |
 | src/Activity.tsx, src/Tracker.tsx | Alur aktivitas, formulir, statistik dan foto lokal. |
-| src/style.css, src/pages.css | Sistem visual, responsivitas, status interaksi dan preferensi gerak. |
+| src/style.css, src/pages.css, src/play.css, src/experience.css | Sistem visual, responsivitas, status interaksi dan preferensi gerak. |
 
 ## Data dan batas simulasi
 
@@ -50,7 +52,8 @@ Kuis memberi 20 poin per jawaban benar. Hanya peningkatan nilai tertinggi yang m
 - Plus Jakarta Sans menggunakan bobot 500–800. Warna utama hijau #106446 dan tinta #102F27 di atas latar #F8FAF7. Warna penanda mengikuti jenis fasilitas.
 - Konten memakai lebar maksimal 1340 piksel, jarak dasar 8 piksel, dan grid pintasan delapan atau empat kolom. Dialog dan panel memakai radius sekitar 20 piksel. Bayangan membedakan lapisan interaktif dari permukaan kota.
 - Lucide menyertai label teks. Fokus keyboard memakai garis biru, filter aktif memakai latar hijau, dan kartu informasi muncul dalam 280 ms. Preferensi pengurangan gerak menonaktifkan animasi dekoratif dan perpindahan kamera bertahap.
-- Navigasi bawah muncul hingga lebar 850 piksel. Peta menampilkan detail sebagai panel bawah pada layar kecil.
+- Warna kategori, ilustrasi dan pengaturan gerak dirinci di [audit desain](UX.md). Progres latihan 3R, pilihan wadah dan input kalkulator hanya bertahan selama tampilan aktif. Ketiganya tidak menghasilkan poin.
+- Navigasi bawah muncul hingga lebar 850 piksel dan mendapat ruang tersendiri di luar area gulir. Peta menampilkan detail sebagai panel bawah pada layar kecil.
 
 ## Aset dan hosting
 
