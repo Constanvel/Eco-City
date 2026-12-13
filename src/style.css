@@ -607,6 +607,18 @@ footer {
   padding: 36px 0;
   font-size: 14px;
 }
+.developer-credits {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #10644626;
+  text-align: center;
+  text-wrap: balance;
+}
+.developer-credits strong {
+  display: block;
+  color: var(--green);
+  font-size: 13px;
+}
 .overlay {
   position: fixed;
   inset: 0;
