@@ -109,15 +109,23 @@ test("3D scene, landmark actions, controls and map", async ({ page: p }) => {
   await p.locator('.marker[aria-label="Bank Sampah"]').click();
   await p.locator(".place a").click();
   await expect(p.locator(".maplibregl-canvas")).toBeVisible();
-  await click(p, "Lihat 3D");
-  await p.getByLabel("Material").selectOption({ label: "B3 rumah tangga" });
-  await expect(p.locator(".map-pin")).toHaveCount(1);
-  await p.locator(".map-pin").click();
-  await expect(p.locator(".detail h3")).toHaveText("Bank Sampah Pelita");
+  await click(p, "Perspektif 3D");
+  await p.getByRole("button", { name: "Elektronik", exact: true }).click();
+  await expect(p.locator(".bank-marker")).toHaveCount(2);
+  await p
+    .locator('.bank-marker[aria-label*="Bank Sampah Pelita"]')
+    .click();
+  await expect(p.locator(".bank-preview-card h3")).toHaveText(
+    "Bank Sampah Pelita",
+  );
+  await click(p, "Buka detail");
+  await expect(p.locator(".bank-detail-head h2")).toHaveText(
+    "Bank Sampah Pelita",
+  );
   await p.getByLabel("Tutup detail").click();
-  await click(p, "Lihat 2D");
-  await p.getByLabel("Nama atau wilayah").fill("Barat");
-  await expect(p.getByText("Fasilitas tidak ditemukan.")).toBeVisible();
+  await click(p, "Peta 2D");
+  await p.getByLabel("Cari bank sampah atau wilayah").fill("Antarktika");
+  await expect(p.getByText("Fasilitas tidak ditemukan")).toBeVisible();
 });
 test("all routes fit desktop, tablet and phone", async ({ page: p }) => {
   await signIn(p);
@@ -186,10 +194,11 @@ test("mobile touch and keyboard navigation", async ({ browser, baseURL }) => {
   await phone.locator('.marker[aria-label="Bank Sampah"]').tap();
   await expect(phone.locator(".place h2")).toHaveText("Bank Sampah");
   await phone.locator(".place a").tap();
-  await phone.locator(".list button").first().tap();
-  await expect(phone.locator(".detail")).toBeVisible();
+  await phone.locator(".bank-sheet-toggle").tap();
+  await phone.locator(".bank-card-detail-btn").first().tap();
+  await expect(phone.locator(".bank-detail")).toBeVisible();
   await phone.getByLabel("Tutup detail").tap();
-  await phone.getByLabel("Semua fitur").tap();
+  await phone.getByLabel("Cari fitur").tap();
   await phone.keyboard.press("Escape");
   await expect(phone.getByRole("dialog")).toHaveCount(0);
   await phone.goto("/#/sorting");
@@ -215,8 +224,88 @@ test("fallback list without WebGL", async ({ page: p }) => {
     .click();
   await expect(p.locator(".place a")).toBeVisible();
   await p.locator(".place a").click();
-  await p.locator(".list button").first().click();
-  await expect(p.locator(".detail h3")).toHaveText("Bank Sampah Lestari");
+  await expect(p.locator(".bank-fallback-canvas")).toBeVisible();
+  await p.locator(".bank-card-detail-btn").first().click();
+  await expect(p.locator(".bank-detail-head h2")).toHaveText(
+    "Bank Sampah Lestari",
+  );
+});
+
+test("waste bank explorer search, filters, sync, 2D/3D, detail, and mobile sheet", async ({
+  page: p,
+  browser,
+  baseURL,
+}) => {
+  await p.goto("/#/bank");
+  await expect(p.locator(".bank-card")).toHaveCount(8);
+  await expect(p.locator(".bank-attribution")).toBeVisible();
+
+  // Material filter updates cards and markers in sync
+  await p.getByRole("button", { name: "Organik", exact: true }).click();
+  await expect(p.locator(".bank-card")).toHaveCount(3);
+  await expect(p.locator(".bank-marker")).toHaveCount(3);
+
+  // Category filter narrows down further
+  await p.getByRole("button", { name: "Kompos", exact: true }).click();
+  await expect(p.locator(".bank-card")).toHaveCount(2);
+
+  // Reset filters
+  await click(p, "Reset filter");
+  await expect(p.locator(".bank-card")).toHaveCount(8);
+
+  // Search + clear
+  await p.getByLabel("Cari bank sampah atau wilayah").fill("Alun-Alun");
+  await expect(p.locator(".bank-card")).toHaveCount(1);
+  await p.getByLabel("Hapus pencarian").click();
+  await expect(p.locator(".bank-card")).toHaveCount(8);
+
+  // Card <-> map sync + detail panel navigation
+  await p.locator(".bank-card-trigger").nth(4).click();
+  await expect(p.locator(".bank-preview-card h3")).toHaveText(
+    "Sentra Daur Alun-Alun",
+  );
+  await click(p, "Buka detail");
+  await expect(p.locator(".bank-detail")).toBeVisible();
+  await click(p, "Kembali ke daftar");
+  await expect(p.locator(".bank-card")).toHaveCount(8);
+
+  // 2D / 3D toggle + zoom controls
+  await click(p, "Perspektif 3D");
+  await expect(
+    p.getByRole("button", { name: "Perspektif 3D" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await p.getByLabel("Perbesar peta").click();
+  await p.getByLabel("Atur ulang tampilan peta").click();
+
+  // Mobile sheet flow
+  const phone = await browser.newPage({
+    baseURL,
+    viewport: { width: 360, height: 780 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: "reduce",
+  });
+  phone.on("pageerror", (e) => errors.push(e.message));
+  phone.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  await phone.goto("/#/bank");
+  await expect(phone.locator(".bank-sheet")).toHaveAttribute(
+    "data-state",
+    "collapsed",
+  );
+  await phone.locator(".bank-sheet-toggle").tap();
+  await expect(phone.locator(".bank-sheet")).toHaveAttribute(
+    "data-state",
+    "half",
+  );
+  await phone.locator(".bank-card-detail-btn").first().tap();
+  await expect(phone.locator(".bank-sheet")).toHaveAttribute(
+    "data-state",
+    "expanded",
+  );
+  await expect(phone.locator(".bank-detail")).toBeVisible();
+  await phone.close();
 });
 
 test("practice supports drag, retry, keyboard, reference and completion", async ({
