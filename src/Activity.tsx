@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { Seed, Item, Portrait, tint, Bin } from "./Art";
+import Calculator from "./Calculator";
+import { Ranking, Points } from "./Rewards";
+import { createElement, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Heart, Check, Medal } from "lucide-react";
+import { Heart, Check } from "lucide-react";
 import { pages, match, type Page } from "./catalog";
 import {
   categories,
@@ -8,7 +11,6 @@ import {
   complete,
   login,
   reset,
-  rewards,
   stamp,
   sum,
   total,
@@ -17,7 +19,7 @@ import {
   type Data,
   type Post,
 } from "./state";
-import { samples } from "./Education";
+import { samples } from "./materials";
 import { Photo, Tracker } from "./Tracker";
 
 const questions: [string, string[], number, string][] = [
@@ -72,10 +74,11 @@ function Quiz({ scores }: Pick<Data, "scores">) {
   const current = questions[answers.length];
   const done = answers.length === questions.length;
   return (
-    <div className="stack narrow">
+    <div className="exam stack narrow">
       <section className="panel stack">
         {done ? (
           <>
+            <Seed happy />
             <h2>Nilai {quizScore(answers)} / 100</h2>
             <p>
               +
@@ -97,15 +100,28 @@ function Quiz({ scores }: Pick<Data, "scores">) {
               Soal {answers.length + 1} dari {questions.length}
             </small>
             <progress
+              aria-label="Progres kuis"
               value={answers.length + Number(chosen !== undefined)}
               max={questions.length}
             />
-            <h2>{current[0]}</h2>
+            <div className="question" key={current[0]}>
+              <Item id={[1, 2, 0, 3, 7][answers.length]} />
+              <h2>{current[0]}</h2>
+            </div>
             {current[1].map((text, i) => (
               <button
                 key={text}
                 disabled={chosen !== undefined}
-                className={"answer " + (chosen === i ? "selected" : "")}
+                className={
+                  "answer " +
+                  (chosen === undefined
+                    ? ""
+                    : i === current[2]
+                      ? "selected"
+                      : chosen === i
+                        ? "miss"
+                        : "")
+                }
                 onClick={() => pick(i)}
               >
                 {text}
@@ -118,7 +134,7 @@ function Quiz({ scores }: Pick<Data, "scores">) {
                     ? "Benar!"
                     : "Jawaban benar · " + current[1][current[2]]}
                 </h3>
-                <p>{current[3]}</p>
+                <p role="status">{current[3]}</p>
                 <button
                   className="primary"
                   onClick={() => {
@@ -163,63 +179,74 @@ function Challenge({ reports }: Pick<Data, "reports">) {
     [photo, attach] = useState(""),
     [note, write] = useState("");
   return (
-    <div className="narrow stack">
+    <div className="missions stack">
       <h3>
         {reports.length} dari {challenges.length} tantangan selesai
       </h3>
-      <progress value={reports.length} max={challenges.length} />
+      <progress
+        aria-label="Tantangan selesai"
+        value={reports.length}
+        max={challenges.length}
+      />
       <p>
         Penyelesaian berdasarkan laporan simulasi pengguna. Bukti tersimpan
         lokal tanpa verifikasi. Setiap tantangan memberi 25 poin sekali.
       </p>
-      {challenges.map((label, i) => {
-        const report = reports.find((r) => r.id === i);
-        return (
-          <section className="panel stack" key={label}>
-            <div className="line">
-              <h3>{label}</h3>
-              {report ? (
-                <small>
-                  <Check /> Selesai
-                </small>
-              ) : (
-                <button
-                  className="secondary"
-                  onClick={() => {
-                    set(active === i ? -1 : i);
-                    attach("");
-                    write("");
-                  }}
-                >
-                  {active === i ? "Batal" : "Pilih"}
-                </button>
+      <div className="mission-grid">
+        {challenges.map((label, i) => {
+          const report = reports.find((r) => r.id === i);
+          return (
+            <section
+              className="panel stack"
+              key={label}
+              style={tint([1, 2, 0, 4][i])}
+            >
+              {i === 2 ? <Bin id={0} /> : <Item id={[1, 5, 6, 9][i]} />}
+              <div className="line">
+                <h3>{label}</h3>
+                {report ? (
+                  <small>
+                    <Check /> Selesai · +25
+                  </small>
+                ) : (
+                  <button
+                    className="secondary"
+                    onClick={() => {
+                      set(active === i ? -1 : i);
+                      attach("");
+                      write("");
+                    }}
+                  >
+                    {active === i ? "Batal" : "Pilih"}
+                  </button>
+                )}
+              </div>
+              {active === i && !report && (
+                <>
+                  <label>
+                    Ceritakan aksimu
+                    <textarea
+                      maxLength={500}
+                      value={note}
+                      onChange={(e) => write(e.target.value)}
+                    />
+                  </label>
+                  <Photo value={photo} change={attach} />
+                  <button
+                    className="primary"
+                    disabled={!photo && !note.trim()}
+                    onClick={() => {
+                      if (complete(i, note.trim(), photo)) set(-1);
+                    }}
+                  >
+                    Laporkan selesai
+                  </button>
+                </>
               )}
-            </div>
-            {active === i && !report && (
-              <>
-                <label>
-                  Ceritakan aksimu
-                  <textarea
-                    maxLength={500}
-                    value={note}
-                    onChange={(e) => write(e.target.value)}
-                  />
-                </label>
-                <Photo value={photo} change={attach} />
-                <button
-                  className="primary"
-                  disabled={!photo && !note.trim()}
-                  onClick={() => {
-                    if (complete(i, note.trim(), photo)) set(-1);
-                  }}
-                >
-                  Laporkan selesai
-                </button>
-              </>
-            )}
-          </section>
-        );
-      })}
+            </section>
+          );
+        })}
+      </div>
       <h3>Riwayat tantangan</h3>
       {!reports.length && <p>Belum ada laporan.</p>}
       {reports
@@ -227,7 +254,7 @@ function Challenge({ reports }: Pick<Data, "reports">) {
         .reverse()
         .map((r) => (
           <div key={r.id} className="panel stack">
-            <small>{r.date} · +25 poin</small>
+            <small role="status">{r.date} · +25 poin</small>
             <b>{challenges[r.id]}</b>
             {r.note}
             {r.photo && (
@@ -246,10 +273,13 @@ function Community({ posts, user }: { posts: Post[]; user: string }) {
   }
   return (
     <div className="stack narrow">
-      <p>
-        Forum simulasi dengan warga fiktif. Postingan, foto, dan komentar hanya
-        ada di profil lokal ini.
-      </p>
+      <aside className="forumIntro">
+        <Seed />
+        <p>
+          Forum simulasi dengan warga fiktif. Postingan, foto, dan komentar
+          hanya ada di profil lokal ini.
+        </p>
+      </aside>
       <form
         className="panel stack"
         onSubmit={(e) => {
@@ -290,7 +320,10 @@ function Community({ posts, user }: { posts: Post[]; user: string }) {
       </form>
       {posts.map((p) => (
         <article className="panel stack" key={p.id}>
-          <h3>{p.author}</h3>
+          <h3 className="author">
+            <Portrait id={p.id === "0" ? 0 : p.id === "1" ? 1 : 3} />
+            {p.author}
+          </h3>
           <p>{p.body}</p>
           {p.photo && (
             <img className="cover" src={p.photo} alt="Foto aktivitas" />
@@ -338,58 +371,54 @@ function Community({ posts, user }: { posts: Post[]; user: string }) {
     </div>
   );
 }
-function Tools({ search }: { search: boolean }) {
-  const [q, query] = useState(""),
-    [weights, set] = useState(categories.map(() => ""));
-  const matches = samples
-    .map(([name, text], i) => ({ name, text, category: categories[i] }))
-    .filter((r) => match(r.name + " " + r.category, q));
+function SearchCatalog() {
+  const [q, query] = useState("");
+  const rows = samples
+    .map(([name, text], i) => ({ name, text, i }))
+    .filter((r) => match(r.name + " " + categories[r.i], q));
   return (
-    <div className="stack narrow">
-      {search ? (
-        <>
+    <div className="stack">
+      <div className="search-strip">
+        <div>
+          <h2>Apa yang ingin kamu pilah?</h2>
           <input
+            type="search"
             aria-label="Cari sampah"
-            placeholder="Contoh: botol, baterai, tisu"
             value={q}
+            placeholder="Cari botol, baterai, tisu..."
             onChange={(e) => query(e.target.value)}
           />
-          {matches.map((r) => (
-            <section key={r.category} className="panel stack">
-              <small>{r.category}</small>
-              <h3>{r.name}</h3>
-              <p>{r.text}</p>
-            </section>
-          ))}
-          {!matches.length && <p>Jenis sampah belum ada di katalog lokal.</p>}
-        </>
-      ) : (
-        <>
-          <h2>Total {sum(weights.map((w) => ({ weight: Number(w) })))} kg</h2>
-          {categories.map((c, i) => (
-            <label key={c}>
-              {c} (kg)
-              <input
-                type="number"
-                min="0"
-                max="100000"
-                step=".001"
-                placeholder="0"
-                value={weights[i]}
-                onChange={(e) => {
-                  if (e.target.validity.valid)
-                    set(weights.map((v, j) => (i === j ? e.target.value : v)));
-                }}
-              />
-            </label>
-          ))}
-          <button
-            className="secondary"
-            onClick={() => set(categories.map(() => ""))}
-          >
-            Kosongkan
-          </button>
-        </>
+          <div className="chips">
+            {["Botol", "Kardus", "Daun", "Baterai"].map((v) => (
+              <button
+                aria-pressed={q === v}
+                key={v}
+                onClick={() => query(q === v ? "" : v)}
+              >
+                {v}
+              </button>
+            ))}
+          </div>
+        </div>
+        <Seed />
+      </div>
+      <div className="reference">
+        {rows.map(({ name, text, i }) => (
+          <section key={i} style={tint(i)}>
+            <Item id={i} />
+            <div>
+              <h3>{categories[i]}</h3>
+              <b>{name}</b>
+              <p>{text}</p>
+            </div>
+          </section>
+        ))}
+      </div>
+      {!rows.length && (
+        <div className="empty">
+          <h3>Belum ada di katalog lokal.</h3>
+          <button onClick={() => query("")}>Lihat semua</button>
+        </div>
       )}
     </div>
   );
@@ -403,98 +432,64 @@ export default function Activity({ page }: { page: Page }) {
   if (page === "community") return <Community posts={data.posts} user={user} />;
   if (page === "challenge") return <Challenge reports={data.reports} />;
   if (page === "quiz") return <Quiz scores={data.scores} />;
-  if (page === "calculator" || page === "search")
-    return <Tools search={page === "search"} />;
-  if (page === "leaderboard")
-    return (
-      <div className="stack narrow">
-        <p>Peringkat simulasi · profil warga fiktif</p>
-        {[
-          { name: "Nara", points: 175 },
-          { name: "Bayu", points: 90 },
-          { name: "Tari", points: 40 },
-          { name: user + " (Kamu)", points },
-        ]
-          .sort((a, b) => b.points - a.points)
-          .map((r, i) => (
-            <div className="panel line" key={i}>
-              <b>
-                {i + 1}. {r.name}
-              </b>
-              <small>{r.points} poin</small>
-            </div>
-          ))}
-      </div>
-    );
-  if (page === "points")
-    return (
-      <div className="stack narrow">
-        <h2>{points} poin</h2>
-        <p>
-          Poin kuis mengikuti rekor tertinggi. Setiap laporan tantangan pertama
-          memberi 25 poin.
-        </p>
-        <Link to="/leaderboard">Lihat peringkat →</Link>
-        {[
-          ["Langkah pertama", 25],
-          ["Sahabat kota", 100],
-          ["Penjaga EcoCity", 200],
-        ].map(([label, max]) => (
-          <div key={label} className="panel stack">
-            <div className="line">
-              <Medal color={points >= Number(max) ? "#dd9512" : "gray"} />
-              {label}
-              <b>{points >= Number(max) ? "Terbuka" : points + " / " + max}</b>
-            </div>
-            <progress value={points} max={max} />
-          </div>
-        ))}
-        <h3>Riwayat poin</h3>
-        {!points && (
-          <p>
-            Belum ada poin. <Link to="/challenge">Pilih tantangan →</Link>
-          </p>
-        )}
-        {rewards(data).map((r, i) => (
-          <div key={i} className="line">
-            <span>
-              {r.label}
-              <small>{r.date}</small>
-            </span>
-            <b>+{r.points}</b>
-          </div>
-        ))}
-      </div>
-    );
+  if (page === "calculator") return <Calculator />;
+  if (page === "search") return <SearchCatalog />;
+  if (page === "leaderboard") return <Ranking user={user} points={points} />;
+  if (page === "points") return <Points data={data} />;
   return (
     <div className="stack narrow">
-      <h2>Halo, {user}</h2>
-      <p>Profil demo · aktivitas lokal</p>
-      <div className="grid">
-        {(
-          [
-            [
-              "tracker",
-              sum(data.records) + " kg · " + data.records.length + " catatan",
-            ],
-            ["points", points + " poin"],
-            ["quiz", "Nilai terakhir " + (data.scores.at(-1)?.score ?? "—")],
-            ["challenge", data.reports.length + " selesai"],
-            [
-              "community",
-              data.posts.filter(
-                (p) => p.author === user && !["0", "1"].includes(p.id),
-              ).length + " postingan",
-            ],
-            ["saved", data.saved.length + " bacaan"],
-          ] as [Page, string][]
-        ).map(([k, v]) => (
-          <Link className="panel stack" key={k} to={"/" + k}>
-            <small>{pages[k][0]}</small>
-            <h3>{v}</h3>
-          </Link>
-        ))}
+      <div className="identity">
+        <Portrait />
+        <div>
+          <h2>Halo, {user}</h2>
+          <p>Profil demo · aktivitas lokal</p>
+        </div>
+        <Link to="/points">{points} poin</Link>
       </div>
+      {page === "profile" ? (
+        <section className="stack profile-box">
+          <h3>Aktivitas pribadi</h3>
+          <Link className="log" to="/saved">
+            Bacaan tersimpan · {data.saved.length}
+          </Link>
+          <Link className="log" to="/points">
+            Lencana terbuka · {[25, 100, 200].filter((n) => points >= n).length}
+          </Link>
+          <p>
+            Keluar menyimpan aktivitas di browser ini. Reset Demo Data menghapus
+            seluruh profil lokal dan mengembalikan akun awal Ayu.
+          </p>
+        </section>
+      ) : (
+        <div className="grid">
+          {(
+            [
+              [
+                "tracker",
+                sum(data.records) + " kg · " + data.records.length + " catatan",
+              ],
+              ["points", points + " poin"],
+              ["quiz", "Nilai terakhir " + (data.scores.at(-1)?.score ?? "—")],
+              ["challenge", data.reports.length + " selesai"],
+              [
+                "community",
+                data.posts.filter(
+                  (p) => p.author === user && !["0", "1"].includes(p.id),
+                ).length + " postingan",
+              ],
+              ["saved", data.saved.length + " bacaan"],
+            ] as [Page, string][]
+          ).map(([k, v]) => (
+            <Link className="panel stack" key={k} to={"/" + k}>
+              <small>
+                {createElement(pages[k][1])}
+                {pages[k][0]}
+              </small>
+              <h3>{v}</h3>
+            </Link>
+          ))}
+        </div>
+      )}
       <Link
         className="primary"
         to={page === "dashboard" ? "/profile" : "/dashboard"}
