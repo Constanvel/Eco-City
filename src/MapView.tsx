@@ -1,293 +1,637 @@
-import { useEffect, useRef, useState } from "react";
-import maplibregl, { type StyleSpecification } from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
-import { X, MapPin } from "lucide-react";
-import { match, reduced } from "./catalog";
-import { categories } from "./state";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronDown,
+  ChevronUp,
+  Cpu,
+  FileText,
+  Layers,
+  Leaf,
+  List,
+  Map as MapIcon,
+  Package,
+  Search,
+  Sparkles,
+  Wine,
+  Wrench,
+  X,
+} from "lucide-react";
+import { reduced } from "./catalog";
+import { Seed } from "./Art";
+import {
+  FACILITIES,
+  FACILITY_CATEGORIES,
+  FACILITY_CATEGORY_ORDER,
+  filterFacilities,
+  MATERIAL_ORDER,
+  MATERIALS,
+  type FacilityCategoryFilter,
+  type MaterialFilter,
+  type MaterialId,
+  type WasteFacility,
+} from "./bank/facilities";
+import { FacilityIllustration } from "./bank/FacilityArt";
+import { FacilityCard } from "./bank/FacilityCard";
+import { FacilityDetail } from "./bank/FacilityDetail";
+import MapCanvas from "./bank/MapCanvas";
+import type { MapMode } from "./bank/mapStyle";
+import "./bank/bank.css";
 
-const facilities = [
-  {
-    name: "Bank Sampah Lestari",
-    street: "Jl. Kenari 12, Eco Utara",
-    hours: "Senin–Jumat · 08.00–14.00",
-    materials: [1, 2],
-    description:
-      "Pos pemilahan kertas dan kemasan rumah tangga di kawasan permukiman.",
-    x: -2,
-    y: 2,
-  },
-  {
-    name: "Rumah Daur Hijau",
-    street: "Jl. Taman 3, Eco Barat",
-    hours: "Sabtu · 09.00–12.00",
-    materials: [0, 2],
-    description: "Kebun komunitas dengan pengumpulan bahan kompos dan kardus.",
-    x: -3,
-    y: -2,
-  },
-  {
-    name: "Bank Sampah Pelita",
-    street: "Jl. Pelita 4, Eco Timur",
-    hours: "Selasa–Kamis · 10.00–15.00",
-    materials: [1, 3],
-    description:
-      "Titik pengumpulan kemasan dan baterai rumah tangga di dekat sekolah.",
-    x: 3,
-    y: 1,
-  },
-  {
-    name: "Pos Sirkular",
-    street: "Jl. Kawan 5, Eco Selatan",
-    hours: "Minggu · 08.00–11.00",
-    materials: [0, 1, 2],
-    description: "Pos warga untuk sisa sayur, plastik terpilah, dan kertas.",
-    x: 1,
-    y: -2,
-  },
-];
-type Facility = (typeof facilities)[number];
-function coord(x: number, y: number): [number, number] {
-  return [109.24 + x * 0.001, -7.42 + y * 0.001];
-}
-function style(): StyleSpecification {
-  const features: import("geojson").Feature[] = [];
-  function rect(
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    color: string,
-    height = 0,
-  ) {
-    features.push({
-      type: "Feature" as const,
-      properties: { color, height },
-      geometry: {
-        type: "Polygon" as const,
-        coordinates: [
-          [
-            [x, y],
-            [x + w, y],
-            [x + w, y + h],
-            [x, y + h],
-            [x, y],
-          ].map(([a, b]) => coord(a, b)),
-        ],
-      },
-    });
-  }
-  for (let i = -10; i <= 10; i++)
-    for (let j = -10; j <= 10; j++) {
-      const x = i - 0.43,
-        y = j - 0.43;
-      const park = (i * 3 + j) % 7 === 0;
-      rect(x, y, 0.86, 0.86, park ? "#bcdfac" : "#f1ede0");
-      if (!park)
-        for (let k = 0; k < 4; k++)
-          rect(
-            x + 0.06 + 0.41 * (k % 2),
-            y + (j === 0 ? 0.13 : 0.06) + 0.41 * Math.floor(k / 2),
-            0.2 + (Math.abs(i * 5 + j + 3 * k) % 4) * 0.03,
-            0.19 + (Math.abs(j * 7 + i + 5 * k) % 4) * 0.03,
-            "#d3d1bc",
-            4 + Math.abs((i * 3 + j * 5 + k * 2) % 7) ** 2 * 1.25,
-          );
-    }
-  rect(-11, -0.54, 22, 0.19, "#72cadd");
-  for (let x = -10; x <= 10; x += 3)
-    rect(x + 0.43, -0.61, 0.14, 0.3, "#fffef7");
-  return {
-    version: 8,
-    sources: {
-      district: {
-        type: "geojson",
-        data: { type: "FeatureCollection", features },
-      },
-    },
-    layers: [
-      {
-        id: "roads",
-        type: "background",
-        paint: { "background-color": "#fffef7" },
-      },
-      {
-        id: "blocks",
-        type: "fill",
-        source: "district",
-        paint: { "fill-color": ["get", "color"] },
-      },
-      {
-        id: "houses",
-        type: "fill-extrusion",
-        source: "district",
-        filter: [">", "height", 0],
-        paint: {
-          "fill-extrusion-color": "#e3decc",
-          "fill-extrusion-height": ["get", "height"],
-        },
-      },
-    ],
-  };
-}
+const MATERIAL_ICONS: Record<MaterialId, typeof Package> = {
+  plastik: Package,
+  kertas: FileText,
+  logam: Wrench,
+  organik: Leaf,
+  kaca: Wine,
+  elektronik: Cpu,
+};
+
+type SheetState = "collapsed" | "half" | "expanded";
+
 export default function MapView() {
-  const container = useRef<HTMLDivElement>(null),
-    map = useRef<maplibregl.Map | null>(null);
-  const [q, query] = useState(""),
-    [type, filter] = useState(""),
-    [selected, select] = useState<Facility>(),
-    [pitch, tilt] = useState(false),
-    [error, fail] = useState(false);
-  const rows = facilities.filter(
-    (f) =>
-      match(f.name + " " + f.street, q) &&
-      (!type || f.materials.some((i) => categories[i] === type)),
+  const navigate = useNavigate();
+
+  const [rawQuery, setRawQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [material, setMaterial] = useState<MaterialFilter>("semua");
+  const [category, setCategory] = useState<FacilityCategoryFilter>("semua");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [mode, setMode] = useState<MapMode>("2d");
+  const [fitTrigger, setFitTrigger] = useState(0);
+  const [sheetState, setSheetState] = useState<SheetState>("collapsed");
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth <= 850 : false,
   );
-  const duration = reduced() ? 0 : 700;
-  function focus(f?: Facility, three = pitch) {
-    select(f);
-    map.current?.easeTo({
-      center: f ? coord(f.x, f.y) : coord(0, 0),
-      zoom: f ? 17 : container.current!.clientWidth < 480 ? 14.7 : 15.8,
-      pitch: three ? 56 : 0,
-      bearing: three ? -20 : 0,
-      duration,
-    });
-  }
+
+  const cardRefs = useRef<Record<string, HTMLElement | null>>({});
+  const listScrollRef = useRef<HTMLDivElement | null>(null);
+  const dragStartY = useRef<number | null>(null);
+
   useEffect(() => {
-    const div = container.current!;
-    let instance: maplibregl.Map;
-    try {
-      instance = new maplibregl.Map({
-        container: div,
-        style: style(),
-        center: coord(0, 0),
-        zoom: div.clientWidth < 480 ? 14.7 : 15.8,
-        minZoom: 14,
-        maxZoom: 18,
-        maxBounds: [coord(-11, -11), coord(11, 11)],
-        attributionControl: false,
-      });
-      map.current = instance;
-      instance.addControl(new maplibregl.NavigationControl(), "bottom-right");
-      instance.on("error", () => fail(true));
-    } catch {
-      fail(true);
+    const media = window.matchMedia("(max-width: 850px)");
+    const sync = () => setIsMobile(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(rawQuery), 140);
+    return () => clearTimeout(timer);
+  }, [rawQuery]);
+
+  const filteredFacilities = useMemo(
+    () =>
+      filterFacilities(FACILITIES, {
+        query: debouncedQuery,
+        material,
+        category,
+      }),
+    [debouncedQuery, material, category],
+  );
+
+  const selected = useMemo(
+    () => filteredFacilities.find((f) => f.id === selectedId) ?? null,
+    [filteredFacilities, selectedId],
+  );
+
+  const hasActiveFilter =
+    rawQuery.trim().length > 0 || material !== "semua" || category !== "semua";
+
+  useEffect(() => {
+    if (selectedId && !filteredFacilities.some((f) => f.id === selectedId)) {
+      setSelectedId(null);
+      setDetailOpen(false);
+    }
+  }, [filteredFacilities, selectedId]);
+
+  function handleBack() {
+    if (window.history.state?.idx) {
+      navigate(-1);
+    } else {
+      navigate("/");
+    }
+  }
+
+  function handleSelectFromMap(facility: WasteFacility | null) {
+    if (!facility) {
+      setSelectedId(null);
+      setDetailOpen(false);
       return;
     }
-    return () => {
-      instance.remove();
-      map.current = null;
-    };
-  }, []);
-  useEffect(() => {
-    if (!map.current) return;
-    const markers = rows.map((f) => {
-      const el = document.createElement("button");
-      el.className = "map-pin" + (selected === f ? " picked" : "");
-      el.setAttribute("aria-label", f.name);
-      el.textContent = String(facilities.indexOf(f) + 1);
-      el.onclick = () => focus(f);
-      return new maplibregl.Marker({ element: el })
-        .setLngLat(coord(f.x, f.y))
-        .addTo(map.current!);
-    });
-    return () => markers.forEach((m) => m.remove());
-  });
-  return (
-    <div className="stack">
-      <p>
-        Simulasi · Peta, fasilitas, alamat, kontak, jam, dan koordinat bersifat
-        ilustratif.
-      </p>
-      <div className="map-layout">
-        <div className="stack list">
-          <input
-            placeholder="Nama atau wilayah..."
-            aria-label="Nama atau wilayah"
-            value={q}
-            onChange={(e) => {
-              query(e.target.value);
-              focus();
-            }}
-          />
-          <select
-            aria-label="Material"
-            value={type}
-            onChange={(e) => {
-              filter(e.target.value);
-              focus();
-            }}
+    setSelectedId(facility.id);
+    if (isMobile) {
+      setDetailOpen(false);
+      setSheetState("collapsed");
+    } else {
+      const list = listScrollRef.current;
+      const card = cardRefs.current[facility.id];
+      if (list && card) {
+        const listRect = list.getBoundingClientRect();
+        const cardRect = card.getBoundingClientRect();
+        const top = list.scrollTop + (cardRect.top - listRect.top) - 12;
+        list.scrollTo({
+          top: Math.max(0, top),
+          behavior: reduced() ? "auto" : "smooth",
+        });
+      }
+    }
+  }
+
+  function handleSelectFromCard(facility: WasteFacility) {
+    setSelectedId(facility.id);
+    if (isMobile) {
+      setSheetState("collapsed");
+    }
+  }
+
+  function handleOpenDetail(facility: WasteFacility) {
+    setSelectedId(facility.id);
+    setDetailOpen(true);
+    if (isMobile) {
+      setSheetState("expanded");
+    }
+  }
+
+  function handleCloseDetail() {
+    setDetailOpen(false);
+    if (isMobile) {
+      setSheetState("collapsed");
+    }
+  }
+
+  function handleBackToList() {
+    setDetailOpen(false);
+    if (isMobile) {
+      setSheetState("half");
+    }
+  }
+
+  function selectMaterialFilter(next: MaterialFilter) {
+    setMaterial(next);
+    setFitTrigger((n) => n + 1);
+  }
+
+  function selectCategoryFilter(next: FacilityCategoryFilter) {
+    setCategory(next);
+    setFitTrigger((n) => n + 1);
+  }
+
+  function handleResetFilters() {
+    setRawQuery("");
+    setDebouncedQuery("");
+    setMaterial("semua");
+    setCategory("semua");
+    setSelectedId(null);
+    setDetailOpen(false);
+    setFitTrigger((n) => n + 1);
+  }
+
+  function handleSheetDragStart(e: React.PointerEvent<HTMLDivElement>) {
+    dragStartY.current = e.clientY;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+
+  function handleSheetDragEnd(e: React.PointerEvent<HTMLDivElement>) {
+    if (dragStartY.current === null) return;
+    const delta = e.clientY - dragStartY.current;
+    dragStartY.current = null;
+
+    if (Math.abs(delta) < 28) return;
+    if (delta < 0) {
+      setSheetState((prev) => (prev === "collapsed" ? "half" : "expanded"));
+    } else {
+      setSheetState((prev) => (prev === "expanded" ? "half" : "collapsed"));
+    }
+  }
+
+  function renderMaterialChips(extraClass = "") {
+    return (
+      <div
+        className={`bank-chip-group ${extraClass}`}
+        role="group"
+        aria-label="Filter jenis sampah"
+      >
+        <button
+          type="button"
+          className="bank-filter-chip"
+          aria-pressed={material === "semua"}
+          onClick={() => selectMaterialFilter("semua")}
+        >
+          <Sparkles size={14} aria-hidden="true" />
+          Semua
+        </button>
+
+        {MATERIAL_ORDER.map((id) => {
+          const meta = MATERIALS[id];
+          const Icon = MATERIAL_ICONS[id];
+          return (
+            <button
+              key={id}
+              type="button"
+              className="bank-filter-chip"
+              style={{ ["--chip-color" as string]: meta.color }}
+              aria-pressed={material === id}
+              onClick={() =>
+                selectMaterialFilter(material === id ? "semua" : id)
+              }
+            >
+              <Icon size={14} aria-hidden="true" />
+              {meta.label}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
+  function renderCategoryTabs() {
+    return (
+      <div
+        className="bank-cat-tabs"
+        role="group"
+        aria-label="Filter kategori fasilitas"
+      >
+        <button
+          type="button"
+          className="bank-cat-tab"
+          aria-pressed={category === "semua"}
+          onClick={() => selectCategoryFilter("semua")}
+        >
+          Semua jenis
+        </button>
+        {FACILITY_CATEGORY_ORDER.map((id) => (
+          <button
+            key={id}
+            type="button"
+            className="bank-cat-tab"
+            aria-pressed={category === id}
+            onClick={() =>
+              selectCategoryFilter(category === id ? "semua" : id)
+            }
           >
-            <option value="">Semua material</option>
-            {categories.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-          {rows.map((f) => (
-            <button
-              className={"answer " + (selected === f ? "selected" : "")}
-              key={f.name}
-              onClick={() => focus(f)}
-            >
-              <MapPin />
-              {facilities.indexOf(f) + 1}. {f.name}
-            </button>
-          ))}
-          {!rows.length && <p>Fasilitas tidak ditemukan.</p>}
+            {FACILITY_CATEGORIES[id].shortLabel}
+          </button>
+        ))}
+      </div>
+    );
+  }
+
+  function renderFacilityList() {
+    if (!filteredFacilities.length) {
+      return (
+        <div className="bank-empty">
+          <Seed />
+          <h3>Fasilitas tidak ditemukan</h3>
+          <p>
+            Tidak ada titik bank sampah yang cocok dengan kata kunci atau filter
+            material saat ini.
+          </p>
+          <button
+            type="button"
+            className="primary"
+            onClick={handleResetFilters}
+          >
+            Reset semua filter
+          </button>
         </div>
-        <div className="map-area">
-          <div className="map" ref={container} />
-          {error ? (
-            <p className="map-status">
-              Peta tidak tersedia. Pilih lokasi dari daftar.
-            </p>
+      );
+    }
+
+    return filteredFacilities.map((facility) => (
+      <FacilityCard
+        key={facility.id}
+        facility={facility}
+        selected={selected?.id === facility.id}
+        onSelect={handleSelectFromCard}
+        onOpenDetail={handleOpenDetail}
+        onHover={setHoveredId}
+        cardRef={(node) => {
+          cardRefs.current[facility.id] = node;
+        }}
+      />
+    ));
+  }
+
+  return (
+    <section
+      className="bank-explorer"
+      aria-label="Penjelajah Bank Sampah EcoCity"
+    >
+      {/* Desktop Split-View Discovery Panel */}
+      {!isMobile && (
+        <aside className="bank-sidebar" aria-label="Daftar dan filter fasilitas">
+          {detailOpen && selected ? (
+            <FacilityDetail
+              facility={selected}
+              onBackToList={handleBackToList}
+              onClose={handleCloseDetail}
+            />
           ) : (
-            <button
-              className="primary mode"
-              onClick={() => {
-                tilt(!pitch);
-                focus(selected, !pitch);
-              }}
-            >
-              {pitch ? "Lihat 2D" : "Lihat 3D"}
-            </button>
+            <>
+              <div className="bank-sidebar-top">
+                <div className="bank-header-row">
+                  <button
+                    type="button"
+                    className="bank-back-btn"
+                    onClick={handleBack}
+                  >
+                    <ArrowLeft size={16} aria-hidden="true" />
+                    Kembali
+                  </button>
+                  <span className="bank-demo-pill">
+                    <Layers size={12} aria-hidden="true" />
+                    Simulasi SDG 11
+                  </span>
+                </div>
+
+                <div className="bank-title-block">
+                  <h1>Bank Sampah</h1>
+                  <p>
+                    Jelajahi titik pilah, kompos, dan daur ulang simulasi di
+                    Purwokerto.
+                  </p>
+                </div>
+
+                <div className="bank-search-box">
+                  <Search aria-hidden="true" />
+                  <input
+                    type="search"
+                    placeholder="Cari nama bank sampah, jalan, atau wilayah..."
+                    aria-label="Cari bank sampah atau wilayah"
+                    value={rawQuery}
+                    onChange={(e) => setRawQuery(e.target.value)}
+                  />
+                  {rawQuery && (
+                    <button
+                      type="button"
+                      className="bank-clear-btn"
+                      aria-label="Hapus pencarian"
+                      onClick={() => {
+                        setRawQuery("");
+                        setDebouncedQuery("");
+                      }}
+                    >
+                      <X size={15} />
+                    </button>
+                  )}
+                </div>
+
+                {renderMaterialChips()}
+                {renderCategoryTabs()}
+
+                <div className="bank-result-bar" aria-live="polite">
+                  <span>
+                    Menampilkan {filteredFacilities.length} dari{" "}
+                    {FACILITIES.length} fasilitas simulasi
+                  </span>
+                  {hasActiveFilter && (
+                    <button
+                      type="button"
+                      className="bank-reset-link"
+                      onClick={handleResetFilters}
+                    >
+                      Reset filter
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="bank-list-scroll" ref={listScrollRef}>
+                {renderFacilityList()}
+              </div>
+            </>
           )}
-          {selected && (
-            <article className="panel stack detail">
-              <div className="line">
-                <small>Fasilitas demo</small>
+        </aside>
+      )}
+
+      {/* Interactive Map Area */}
+      <div
+        className={`bank-map-pane${selected && !detailOpen ? " has-preview" : ""}`}
+      >
+        {/* Mobile Floating Search & Material Chips */}
+        {isMobile && (
+          <div className="bank-mobile-top">
+            <div className="bank-mobile-head">
+              <button
+                type="button"
+                className="bank-mobile-back"
+                aria-label="Kembali"
+                onClick={handleBack}
+              >
+                <ArrowLeft size={17} />
+              </button>
+              <h1>Bank Sampah</h1>
+              <span className="bank-demo-pill">Simulasi</span>
+            </div>
+
+            <div className="bank-search-box bank-mobile-search">
+              <Search aria-hidden="true" />
+              <input
+                type="search"
+                placeholder="Cari nama atau wilayah Purwokerto..."
+                aria-label="Cari bank sampah di peta"
+                value={rawQuery}
+                onChange={(e) => setRawQuery(e.target.value)}
+              />
+              {rawQuery && (
                 <button
-                  className="round"
-                  aria-label="Tutup detail"
-                  onClick={() => focus()}
+                  type="button"
+                  className="bank-clear-btn"
+                  aria-label="Hapus pencarian peta"
+                  onClick={() => {
+                    setRawQuery("");
+                    setDebouncedQuery("");
+                  }}
                 >
-                  <X />
+                  <X size={15} />
+                </button>
+              )}
+            </div>
+
+            {renderMaterialChips("bank-mobile-chips")}
+          </div>
+        )}
+
+        <MapCanvas
+          facilities={filteredFacilities}
+          allCount={FACILITIES.length}
+          selected={selected}
+          hoveredId={hoveredId}
+          mode={mode}
+          onSelect={handleSelectFromMap}
+          onHover={setHoveredId}
+          onModeChange={setMode}
+          fitTrigger={fitTrigger}
+          isMobile={isMobile}
+          detailOpen={detailOpen}
+        />
+
+        {/* Desktop Floating Selected Facility Preview */}
+        {!isMobile && selected && !detailOpen && (
+          <article
+            className="bank-preview-card"
+            aria-label={`Pratinjau ${selected.name}`}
+          >
+            <div className="bank-preview-thumb">
+              <FacilityIllustration category={selected.category} />
+            </div>
+
+            <div className="bank-preview-content">
+              <div className="bank-preview-top">
+                <div className="bank-card-meta">
+                  <span
+                    className="bank-cat-pill"
+                    style={{
+                      color: FACILITY_CATEGORIES[selected.category].accent,
+                      backgroundColor:
+                        FACILITY_CATEGORIES[selected.category].tint,
+                    }}
+                  >
+                    {FACILITY_CATEGORIES[selected.category].shortLabel}
+                  </span>
+                  <span className="bank-demo-pill">Simulasi</span>
+                </div>
+                <button
+                  type="button"
+                  className="round bank-preview-close"
+                  aria-label="Tutup pratinjau"
+                  onClick={() => setSelectedId(null)}
+                >
+                  <X size={15} />
                 </button>
               </div>
+
               <h3>{selected.name}</h3>
-              <img
-                className="cover"
-                src={selected.x === -3 ? "./park.webp" : "./houses.webp"}
-                alt="Ilustrasi kawasan"
-              />
-              <p>
-                {selected.street}
-                <br />
-                {selected.hours}
-                <br />
-                Kontak demo · {selected.x + 10}@eco.invalid
+              <p className="bank-preview-meta">
+                {selected.area} · {selected.hours}
               </p>
-              <p>{selected.description}</p>
-              <b>{selected.materials.map((i) => categories[i]).join(" · ")}</b>
-              <small>
-                {coord(selected.x, selected.y)
-                  .map((n) => n.toFixed(3))
-                  .join(", ")}
-              </small>
-            </article>
-          )}
-        </div>
+
+              <div className="bank-preview-actions">
+                <div className="bank-card-materials">
+                  {selected.materials.slice(0, 3).map((id) => (
+                    <span
+                      key={id}
+                      className="bank-mat-tag"
+                      style={{
+                        color: MATERIALS[id].color,
+                        backgroundColor: MATERIALS[id].tint,
+                      }}
+                    >
+                      {MATERIALS[id].label}
+                    </span>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="primary bank-preview-open"
+                  onClick={() => handleOpenDetail(selected)}
+                >
+                  Buka detail
+                  <ArrowRight size={14} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </article>
+        )}
+
+        {/* Mobile Bottom Sheet */}
+        {isMobile && (
+          <section
+            className={`bank-sheet${selected && !detailOpen ? " has-preview" : ""}`}
+            data-state={sheetState}
+            aria-label="Daftar dan detail bank sampah"
+          >
+            <div
+              className="bank-sheet-handle"
+              onPointerDown={handleSheetDragStart}
+              onPointerUp={handleSheetDragEnd}
+            >
+              <span className="bank-sheet-grip" aria-hidden="true" />
+              <div className="bank-sheet-summary">
+                <span>
+                  {filteredFacilities.length} fasilitas simulasi ditemukan
+                </span>
+                <button
+                  type="button"
+                  className="bank-sheet-toggle"
+                  onClick={() =>
+                    setSheetState((prev) =>
+                      prev === "collapsed" ? "half" : "collapsed",
+                    )
+                  }
+                >
+                  {sheetState === "collapsed" ? (
+                    <>
+                      <List size={14} aria-hidden="true" />
+                      Daftar
+                      <ChevronUp size={14} aria-hidden="true" />
+                    </>
+                  ) : (
+                    <>
+                      <MapIcon size={14} aria-hidden="true" />
+                      Peta
+                      <ChevronDown size={14} aria-hidden="true" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {sheetState === "collapsed" && selected && !detailOpen ? (
+              <div className="bank-sheet-preview">
+                <div className="bank-sheet-preview-info">
+                  <strong>{selected.name}</strong>
+                  <span>
+                    {FACILITY_CATEGORIES[selected.category].shortLabel} ·{" "}
+                    {selected.area}
+                  </span>
+                </div>
+                <div className="bank-sheet-preview-btns">
+                  <button
+                    type="button"
+                    className="primary bank-preview-open"
+                    onClick={() => handleOpenDetail(selected)}
+                  >
+                    Detail
+                  </button>
+                  <button
+                    type="button"
+                    className="round bank-preview-close"
+                    aria-label="Tutup pilihan"
+                    onClick={() => setSelectedId(null)}
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+              </div>
+            ) : sheetState !== "collapsed" ? (
+              <div className="bank-sheet-body">
+                {detailOpen && selected ? (
+                  <FacilityDetail
+                    facility={selected}
+                    onBackToList={handleBackToList}
+                    onClose={handleCloseDetail}
+                  />
+                ) : (
+                  <>
+                    <div className="bank-sheet-filters">
+                      {renderCategoryTabs()}
+                    </div>
+                    <div className="bank-sheet-list">
+                      {renderFacilityList()}
+                    </div>
+                  </>
+                )}
+              </div>
+            ) : null}
+          </section>
+        )}
       </div>
-    </div>
+    </section>
   );
 }
