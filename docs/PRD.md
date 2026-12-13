@@ -108,7 +108,9 @@ EcoCity memiliki tiga konsep utama:
 - ACT: Pengguna melakukan tindakan nyata melalui Eco Challenge dan mencatat sampah melalui My Waste Tracker.
 - SHARE: Pengguna berbagi pengalaman, informasi, dan ide positif melalui Community Sharing.
 
-## 4. Teknologi yang Digunakan
+## 4. Teknologi dalam rancangan awal
+
+Daftar berikut mendokumentasikan visi awal produk. Versi showcase menjalankan 20 fitur dalam bentuk simulasi frontend. Profil, data peta dan aktivitas menggunakan data lokal. Lihat [arsitektur showcase](TECHNICAL.md) untuk teknologi yang benar-benar dipakai.
 
 - HTML: Membuat struktur halaman website.
 - CSS: Mengatur tampilan dan desain website.

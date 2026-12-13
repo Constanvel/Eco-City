@@ -1,0 +1,66 @@
+# Arsitektur showcase EcoCity
+
+[README](../README.md) · [PRD](PRD.md) · [Laporan pengujian](QA.md)
+
+## Alur presentasi
+
+1. Di Jelajahi, seret kota untuk mengorbit, gunakan tombol zoom atau roda mouse, dan geser dengan tombol kanan untuk pan. Pada layar sentuh, gunakan satu jari untuk memutar dan dua jari untuk pan atau pinch. Ikon layar penuh memperluas kota hingga memenuhi viewport. Tombol panah melingkar mengembalikan kamera.
+2. Pilih Bank Sampah di kota. Buka peta, aktifkan perspektif 3D, lalu pilih material dan penanda. Fasilitas, alamat, kontak, dan koordinat adalah data demo.
+3. Di Belajar, baca panduan pemilahan. Buka kuis, masuk sebagai Ayu, lalu jawab lima pertanyaan. Periksa poin di Dashboard.
+4. Pilih Catatan Sampah. Tambah, cari dan ubah catatan. Muat ulang halaman untuk memeriksa data lokal.
+5. Pilih Eco Challenge, tulis laporan atau pilih foto. Periksa riwayat dan lencana. Buat postingan komunitas, lalu beri like dan komentar.
+6. Buka Profil untuk keluar atau pilih Reset Demo Data dan konfirmasi. Reset mengembalikan semua profil ke kondisi awal dengan satu akun fiktif Ayu dan dua postingan contoh.
+
+## Navigasi spasial
+
+| Landmark | Tujuan | Akses |
+| --- | --- | --- |
+| Pusat Edukasi | Waste Education | Publik |
+| Pusat Pemilahan | Waste Sorting Guide | Publik |
+| Pusat Daur Ulang | Recycle Ideas | Publik |
+| Bank Sampah | Waste Bank Locator | Publik |
+| Balai Komunitas | Community Sharing | Sesi demo |
+| Taman Eco | Eco Challenge | Sesi demo |
+
+Label disaring berdasarkan bidang pandang, tabrakan antarlabel, dan ruang kontrol. Gunakan kolom pencarian lokasi untuk memilih fasilitas di luar pandangan. Direktori Semua fitur tetap tersedia di luar penjelajah.
+
+## Struktur aplikasi
+
+| Berkas | Tanggung jawab |
+| --- | --- |
+| src/main.tsx, src/catalog.ts | HashRouter, menu, akses publik, tautan fitur dan landmark. |
+| src/Explorer.tsx, src/City.tsx | Pencarian, penyaringan, panel lokasi, kontrol kamera, interpolasi dan proyeksi penanda ke layar. |
+| src/district.ts | Geometri, vegetasi, jalan, bangunan, bayangan, lalu lintas dan turbin. |
+| src/MapView.tsx | GeoJSON lokal, MapLibre, filter fasilitas, penanda dan panel detail. |
+| src/Education.tsx | Katalog edukasi, artikel, 3R dan data pencarian. |
+| src/state.ts, src/Login.tsx | Profil fiktif, sesi, riwayat, perhitungan poin dan reset. |
+| src/Activity.tsx, src/Tracker.tsx | Alur aktivitas, formulir, statistik dan foto lokal. |
+| src/style.css, src/pages.css | Sistem visual, responsivitas, status interaksi dan preferensi gerak. |
+
+## Data dan batas simulasi
+
+Zustand menyimpan profil aktif dan data per profil. Perubahan ditulis sebagai JSON di LocalStorage dengan kunci `ecocity-showcase-v1`. Bila penyimpanan penuh, aplikasi memberi peringatan dan mempertahankan data sebelumnya. Gunakan satu tab untuk presentasi. Profil simulasi tidak memiliki kata sandi atau sinkronisasi antarperangkat.
+
+Foto diubah ukurannya hingga sisi terpanjang 640 piksel lalu dikodekan sebagai JPEG. Kapasitas mengikuti kuota browser. Komentar dan like berlaku pada salinan forum milik profil tersebut. Berat menggunakan kilogram dengan ketelitian 0,001 kg.
+
+Kuis memberi 20 poin per jawaban benar. Hanya peningkatan nilai tertinggi yang menambah poin total. Empat laporan tantangan memberi masing-masing 25 poin sekali berdasarkan ID tantangan. Lencana terbuka pada 25, 100 dan 200 poin. Angka ini merupakan aturan demonstrasi.
+
+## Sistem visual dan interaksi
+
+- Plus Jakarta Sans menggunakan bobot 500–800. Warna utama hijau #106446 dan tinta #102F27 di atas latar #F8FAF7. Warna penanda mengikuti jenis fasilitas.
+- Konten memakai lebar maksimal 1340 piksel, jarak dasar 8 piksel, dan grid pintasan delapan atau empat kolom. Dialog dan panel memakai radius sekitar 20 piksel. Bayangan membedakan lapisan interaktif dari permukaan kota.
+- Lucide menyertai label teks. Fokus keyboard memakai garis biru, filter aktif memakai latar hijau, dan kartu informasi muncul dalam 280 ms. Preferensi pengurangan gerak menonaktifkan animasi dekoratif dan perpindahan kamera bertahap.
+- Navigasi bawah muncul hingga lebar 850 piksel. Peta menampilkan detail sebagai panel bawah pada layar kecil.
+
+## Aset dan hosting
+
+Kota dibuat langsung dengan Three.js menggunakan tata letak deterministik, instancing per zona dan tekstur bayangan yang dibuat di browser. Pergantian rute melepaskan sumber daya kota sebelum peta digunakan. Mode hemat menurunkan resolusi, menyederhanakan vegetasi dan menonaktifkan gerak otomatis serta bayangan dinamis. Jika WebGL gagal, kota memakai gambar pratinjau dan daftar tujuan. Peta menyediakan daftar fasilitas yang dapat dipilih.
+
+Empat WebP di public merupakan render kota proyek. Untuk membuat ulang, jalankan Vite pada localhost port 5173 dan jalankan `node scripts/render-previews.mjs` setelah memasang Chromium Playwright. Model dan data peta bersifat orisinal. Distribusi statis menggunakan isi dist. Vercel dapat menggunakan preset Vite dengan build `npm run build` dan output `dist`. Aplikasi berjalan tanpa konfigurasi layanan peta atau variabel lingkungan.
+
+## Referensi desain
+
+- Tangkapan layar MitraDarat dari pemilik proyek menjadi acuan pintasan, pengelompokan layanan, dan navigasi bawah.
+- Interaksi spasial dan pengaturan kualitas mengikuti studi [Bruno Simon](https://bruno-simon.com/) dan [contoh Three.js](https://threejs.org/examples/). Strategi render mengacu pada [React Three Fiber](https://r3f.docs.pmnd.rs/advanced/scaling-performance).
+- Pencarian titik, fokus kamera dan pergantian perspektif dipelajari dari [3D Area Explorer](https://developers.google.com/maps/architecture/3d-area-explorer), [MapLibre](https://maplibre.org/maplibre-gl-js/docs/examples/) dan [Jakarta Satu](https://jakartasatu.jakarta.go.id/).
+- Pemisahan pencarian material dan pencarian tempat mengikuti pola [Recycle Now](https://www.recyclenow.com/). Referensi transisi dan komposisi berasal dari [React Bits](https://reactbits.dev/) dan [Awwwards](https://www.awwwards.com/).
