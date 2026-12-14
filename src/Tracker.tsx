@@ -1,5 +1,6 @@
 import { Item, Seed, tint } from "./Art";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Camera, Trash2, Pencil } from "lucide-react";
 import { categories, update, sum, type RecordItem } from "./state";
 import { match } from "./catalog";
@@ -73,6 +74,11 @@ export function Tracker({ records }: { records: RecordItem[] }) {
           <h2>{sum(rows)} kg</h2>
           <span>{rows.length} catatan</span>
         </div>
+        {records.length > 0 && (
+          <Link className="more" to="/calculator?records=all">
+            Lihat komposisi semua catatan →
+          </Link>
+        )}
         <input
           aria-label="Cari catatan"
           placeholder="Cari catatan..."
