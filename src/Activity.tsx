@@ -1,7 +1,8 @@
 import { Seed, Item, Portrait, tint, Bin } from "./Art";
 import "./activity.css";
 import Calculator from "./Calculator";
-import { Ranking, Points } from "./Rewards";
+import { Overview } from "./Dashboard";
+import { Ranking, Points, levels } from "./Rewards";
 import { createElement, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Heart, Check } from "lucide-react";
@@ -13,6 +14,7 @@ import {
   login,
   reset,
   moment,
+  milestones,
   sum,
   total,
   update,
@@ -508,14 +510,18 @@ export default function Activity({ page }: { page: Page }) {
   if (page === "points") return <Points data={data} />;
   return (
     <div className="stack narrow">
-      <div className="identity">
-        <Portrait />
-        <div>
-          <h2>Halo, {user}</h2>
-          <p>Profil demo · aktivitas lokal</p>
+      {page === "dashboard" ? (
+        <Overview data={data} user={user} />
+      ) : (
+        <div className="identity">
+          <Portrait />
+          <div>
+            <h2>Halo, {user}</h2>
+            <p>Profil demo · aktivitas lokal</p>
+          </div>
+          <Link to="/points">{points} poin</Link>
         </div>
-        <Link to="/points">{points} poin</Link>
-      </div>
+      )}
       {page === "profile" ? (
         <section className="stack profile-box">
           <h3>Aktivitas pribadi</h3>
@@ -523,7 +529,9 @@ export default function Activity({ page }: { page: Page }) {
             Bacaan tersimpan · {data.saved.length}
           </Link>
           <Link className="log" to="/points">
-            Lencana terbuka · {[25, 100, 200].filter((n) => points >= n).length}
+            Lencana terbuka ·{" "}
+            {levels.filter((n) => points >= n).length +
+              milestones(data).filter((b) => b.earned).length}
           </Link>
           <p>
             Keluar menyimpan aktivitas di browser ini. Reset Demo Data menghapus
