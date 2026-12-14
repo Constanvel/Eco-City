@@ -24,6 +24,7 @@ import "./style.css";
 import "./pages.css";
 import "./play.css";
 import "./experience.css";
+import "./hybrid.css";
 
 const Activity = lazy(() => import("./Activity"));
 const MapView = lazy(() => import("./MapView"));
@@ -42,7 +43,9 @@ function Brand() {
 function Directory({ all = false }: { all?: boolean }) {
   const [open, set] = useState(false),
     [q, query] = useState("");
-  const results = routes.filter((k) => match(pages[k][0] + " " + k, q));
+  const results = routes.filter((k) =>
+    match(pages[k][0] + " " + k + (k === "learn" ? " jalur belajar" : ""), q),
+  );
   return (
     <Dialog.Root
       open={open}
@@ -150,7 +153,10 @@ function App() {
   const page = routes.find((k) => k === path) ?? "home";
   const user = useDemo((s) => s.active),
     navigate = useNavigate();
-  const restricted = !user && !publicPages.includes(page);
+  const restricted =
+    !user &&
+    (!publicPages.includes(page) ||
+      (page === "learn" && location.search === "?session=demo"));
   const nav = [
     ["home", "Jelajahi", Compass],
     ["learn", "Belajar", BookOpen],
@@ -223,7 +229,13 @@ function App() {
                 </button>
                 <Directory all />
               </div>
-              <h1>{restricted ? "Masuk ke EcoCity" : pages[page][0]}</h1>
+              <h1>
+                {restricted
+                  ? "Masuk ke EcoCity"
+                  : page === "learn"
+                    ? "Jalur Belajar"
+                    : pages[page][0]}
+              </h1>
               <Suspense fallback={<p>Membuka halaman…</p>}>
                 {restricted ? (
                   <Login />

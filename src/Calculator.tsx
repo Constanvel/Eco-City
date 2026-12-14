@@ -1,19 +1,27 @@
 import { useState } from "react";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { Item, Seed, palette, tint } from "./Art";
-import { categories, sum } from "./state";
+import { Link, useSearchParams } from "react-router-dom";
+import { categories, sum, useDemo } from "./state";
 import { samples } from "./materials";
 
 export default function Calculator() {
-  const [weights, set] = useState(categories.map(() => ""));
+  const records = useDemo((s) => s.profiles[s.active].records);
+  const [params] = useSearchParams();
+  const fromTracker = params.get("records") === "all";
+  const [weights, set] = useState(() =>
+    categories.map((c) =>
+      fromTracker ? String(sum(records.filter((r) => r.category === c))) : "",
+    ),
+  );
   const grams = weights.map((w) => Math.round(Number(w || 0) * 1000));
   const total = sum(grams.map((g) => ({ weight: g / 1000 })));
   const parts = grams.map((g) => (total ? g / (total * 10) : 0));
   const largest = grams.indexOf(Math.max(...grams));
   function change(i: number, v: string) {
-    if (!/^\d{0,6}([.,]\d{0,3})?$/.test(v)) return;
+    if (!/^\d{0,10}([.,]\d{0,3})?$/.test(v)) return;
     const value = v.replace(",", ".");
-    if (Number(value) > 100000) return;
+    if (Number(value) > Math.max(100000, Number(weights[i]))) return;
     set((values) =>
       values.map((w, index) =>
         i === index ? (value === "." ? "0." : value) : w,
@@ -35,6 +43,11 @@ export default function Calculator() {
           </button>
         </div>
         <p>Ketik berat atau gunakan tombol untuk mengubah 0,1 kg.</p>
+        {fromTracker && (
+          <Link className="more" to="/tracker">
+            Salinan semua catatan · Perubahan hanya di kalkulator →
+          </Link>
+        )}
         {categories.map((c, i) => (
           <div className="weight" key={c} style={tint(i)}>
             <div className="swatch">

@@ -1,5 +1,5 @@
 import { useCallback, lazy, Suspense, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   Maximize,
@@ -13,8 +13,14 @@ import {
   Mouse,
   MapPin,
   Layers,
+  Sprout,
+  BookOpen,
+  ChevronRight,
 } from "lucide-react";
 import { spots, pages, match, type Spot } from "./catalog";
+import { stage, total, useDemo } from "./state";
+import { course, growth as gardens, level } from "./course";
+import { Seed } from "./Art";
 const City = lazy(() => import("./City"));
 export type CameraAction = "reset" | "in" | "out" | Spot;
 export interface SceneProps {
@@ -24,21 +30,34 @@ export interface SceneProps {
   visible: Spot[];
   fail: () => void;
   light: boolean;
+  growth: number;
 }
 export default function Explorer() {
+  const [params] = useSearchParams();
+  const focus = spots.find((s) => s.key === params.get("spot")) ?? null;
+  const data = useDemo((s) => s.profiles[s.active]);
+  const growth = stage(data),
+    garden = gardens[growth],
+    xp = data ? total(data) : 0;
+  const count = data?.lessons.length ?? 0;
   const [q, query] = useState(""),
     [filter, category] = useState("Semua"),
     [menu, show] = useState(false);
   const [full, expand] = useState(false),
-    [selected, select] = useState<Spot | null>(null);
-  const [action, send] = useState<{ value: CameraAction }>({ value: "reset" });
+    [selected, select] = useState<Spot | null>(focus);
+  const [action, send] = useState<{ value: CameraAction }>({
+    value: focus ?? "reset",
+  });
   const [fallback, fail] = useState(false),
     [light, quality] = useState(false);
   const unavailable = useCallback(() => fail(true), []);
   const visible = spots.filter(
     (s) =>
       (filter === "Semua" || filter === s.type) &&
-      match(s.title + " " + pages[s.key][0], q),
+      match(
+        s.title + " " + (s.key === "garden" ? garden.title : pages[s.key][0]),
+        q,
+      ),
   );
   function choose(s: Spot) {
     select(s);
@@ -74,7 +93,11 @@ export default function Explorer() {
       }
       aria-label="Kota interaktif"
     >
-      <div className="world" onPointerDown={() => show(false)}>
+      <div
+        className="world"
+        data-stage={growth}
+        onPointerDown={() => show(false)}
+      >
         {!fallback && (
           <Suspense
             fallback={
@@ -84,12 +107,19 @@ export default function Explorer() {
             }
           >
             <City
-              {...{ action, selected, choose, visible, light }}
+              {...{ action, selected, choose, visible, light, growth }}
               fail={unavailable}
             />
           </Suspense>
         )}
       </div>
+      {!menu && !selected && !full && !fallback && (
+        <button className="garden-pill" onClick={() => choose(spots[6])}>
+          <Sprout /> <span>{garden.title}</span>
+          <b>{growth}/4</b>
+          <ChevronRight />
+        </button>
+      )}
       <div className="intro">
         {!full && !selected && (
           <>
@@ -163,10 +193,51 @@ export default function Explorer() {
             </button>
           </div>
           <h2>{selected.title}</h2>
-          <p>{selected.text}</p>
-          <Link className="primary" to={"/" + selected.key}>
-            {pages[selected.key][0]} <ArrowRight />
-          </Link>
+          {selected.key === "garden" ? (
+            <>
+              <small>
+                Tahap {growth}/4 · {garden.title}
+              </small>
+              <p>Perkembangan kota simulasi. {garden.next}</p>
+              <Link
+                className="primary"
+                to={
+                  growth === 1 || (count === course.length && growth === 3)
+                    ? "/challenge"
+                    : growth === 4
+                      ? "/dashboard"
+                      : "/learn"
+                }
+              >
+                {growth === 1 || (count === course.length && growth === 3)
+                  ? "Ambil misi"
+                  : growth === 4
+                    ? "Dashboard"
+                    : "Buka jalur belajar"}{" "}
+                <ArrowRight />
+              </Link>
+            </>
+          ) : (
+            <>
+              <p>
+                {selected.key === "learn"
+                  ? (course[count]
+                      ? "Berikutnya · " + course[count].title + " — "
+                      : "") +
+                    count +
+                    " dari " +
+                    course.length +
+                    " pelajaran selesai."
+                  : selected.text}
+              </p>
+              <Link className="primary" to={"/" + selected.key}>
+                {selected.key === "learn"
+                  ? "Jalur belajar"
+                  : pages[selected.key][0]}{" "}
+                <ArrowRight />
+              </Link>
+            </>
+          )}
         </div>
       )}
       <div className="tools">
@@ -200,6 +271,28 @@ export default function Explorer() {
           </>
         )}
       </div>
+      {!fallback && !selected && !menu && !full && (
+        <Link to="/learn" className="city-pass">
+          <Seed happy={!!count} />
+          <div>
+            <small>
+              <BookOpen /> Jalur belajar{" "}
+              {data && " · Lv. " + level(xp) + " · " + xp + " XP"}
+            </small>
+            <strong>
+              {count === course.length
+                ? "Ulangi"
+                : count
+                  ? "Lanjutkan"
+                  : "Mulai"}{" "}
+              petualangan
+            </strong>
+          </div>
+          <span>
+            <ArrowRight />
+          </span>
+        </Link>
+      )}
       {!fallback && !selected && (
         <div className="hint">
           <Mouse /> Geser untuk memutar · Gulir untuk zoom

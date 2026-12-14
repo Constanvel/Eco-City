@@ -1,4 +1,5 @@
 import { Item, Seed, tint } from "./Art";
+import Trail from "./Trail";
 import Sorting, { Reference } from "./Sorting";
 
 import { useState } from "react";
@@ -175,7 +176,11 @@ const lessons = {
     ],
     [
       "SDG 11 · Sustainable Cities and Communities",
-      "Pemilahan dan pemanfaatan kembali barang membantu masyarakat ikut menjaga lingkungan permukiman. Prototipe XI PPLG 3 ini menggunakan fasilitas dan profil fiktif.",
+      "Target 11.6 mencakup dampak lingkungan kota dan pengelolaan sampah. Latihan memilah dan peta fasilitas membantu mengenalkan cara menyalurkan sampah. Prototipe XI PPLG 3 ini menggunakan fasilitas dan profil fiktif.",
+    ],
+    [
+      "SDG 12 · Responsible Consumption and Production",
+      "Misi mengurangi kemasan, memakai ulang benda dan belajar daur ulang berkaitan dengan target 12.5. Berbagi cara hidup berkelanjutan mendukung edukasi pada target 12.8. Perubahan kota virtual hanya menggambarkan progres belajar.",
     ],
   ],
 };
@@ -341,7 +346,14 @@ export default function Education({ page }: { page: Page }) {
   if (page === "articles" || page === "saved")
     return <Articles savedOnly={page === "saved"} />;
   if (page === "sorting") return <Sorting />;
-  if (page === "learn") return <Journey />;
+  if (page === "learn")
+    return (
+      <>
+        <Trail />
+        <h2 className="extra-heading">Latihan bebas</h2>
+        <Journey />
+      </>
+    );
   return (
     <>
       {page === "categories" ? (

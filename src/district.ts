@@ -8,8 +8,9 @@ export const sites = [
   [0, 27, 4],
   [20, 9, 5],
   [34, -5, 5],
+  [0, -9, 5],
 ];
-export function district(light = false) {
+export function district(light = false, growth = 0) {
   let seed = 7946;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const pick = (colors: string[]) => colors[Math.floor(rand() * colors.length)];
@@ -27,6 +28,7 @@ export function district(light = false) {
   const sparse = new T.IcosahedronGeometry(1, 0);
   sparse.setAttribute("normal", sparse.getAttribute("position").clone());
   const crowns: T.InstancedMesh[] = [];
+  const layers: { mesh: T.InstancedMesh; full: number; compact: number }[] = [];
   const batches = new Map<
     T.BufferGeometry,
     { matrix: T.Matrix4; color: T.Color }[]
@@ -196,6 +198,7 @@ export function district(light = false) {
         sites.some(([sx, sz]) => Math.abs(x - sx) < 3 && Math.abs(z - sz) < 3)
       )
         continue;
+      if (x === 40 && z === -9) continue;
       if (!near) {
         const h = 2 + rand() ** 3 * 21;
         const facade = pick([white, "#dde8de", "#c1dce1"]);
@@ -365,6 +368,154 @@ export function district(light = false) {
   tree(19, 7, 1, 5.6);
   for (let i = 0; i < 3; i++)
     block(32 + i * 4.6, -8, 4.5, 8, i === 0 ? 3 : 2, 0, "#29b4a0");
+  // The learning garden shares the district's instancing and shadow passes.
+  put(0, 0.185, -9, 13, 0.08, 11, "#e9cc95");
+  put(0, 0.27, -9, 1.65, 0.05, 13, walk);
+  for (const side of [-1, 1]) {
+    for (let row = 0; row < 4; row++) {
+      const x = side * 3.55,
+        z = -12.9 + row * 2.65;
+      put(x, 0.25, z, 4.65, 0.34, 2, wood);
+      put(x, 0.58, z, 4.4, 0.06, 1.8, "#865237");
+      for (let j = 0; j < 5; j++)
+        for (const offset of [-0.4, 0.4]) {
+          const plant = x + (j - 2) * 0.83;
+          put(
+            plant,
+            0.64,
+            z + offset,
+            0.41,
+            0.52,
+            0.35,
+            (j + row) % 2 ? "#4ba14e" : "#97cb39",
+            foliage,
+          );
+          if (growth >= 1)
+            put(
+              plant,
+              1,
+              z + offset,
+              0.26,
+              0.36,
+              0.26,
+              ["#ff7053", "#ffc933", "#f495b7", "#ffeedb"][row],
+              foliage,
+            );
+        }
+    }
+    for (let n = 0; n < 6; n++) {
+      const x = side * 6.7,
+        z = -14 + n * 2;
+      if (growth >= 3) {
+        put(x, 0.22, z, 0.2, 2.4, 0.2, "#8e5439");
+        for (let k = 0; k < 4; k++)
+          put(
+            x + Math.sin(k * 2) * 0.58,
+            1.7 + k * 0.25,
+            z + Math.cos(k * 2) * 0.54,
+            1,
+            1.54,
+            1,
+            k > 1 ? "#ffacc0" : "#e96487",
+            foliage,
+          );
+      } else tree(x, z, 0.56);
+    }
+  }
+  if (growth >= 2) {
+    // Ribbed barrel vault with open sides and transparent panes.
+    const vault = new T.Mesh(
+      new T.CylinderGeometry(4.5, 4.5, 7, 24, 1, true, Math.PI / 2, Math.PI),
+      new T.MeshPhongMaterial({
+        color: "#88e6df",
+        opacity: 0.36,
+        transparent: true,
+        side: T.DoubleSide,
+        depthWrite: false,
+      }),
+    );
+    vault.rotation.x = Math.PI / 2;
+    vault.position.set(0, 2, -11);
+    city.add(vault);
+    for (let j = 0; j <= 5; j++) {
+      const z = -14.5 + j * 1.4;
+      for (const side of [-1, 1])
+        put(side * 4.5, 0.2, z, 0.14, 1.82, 0.15, white);
+    }
+    for (let k = 0; k <= 12; k++)
+      put(
+        4.5 * Math.cos((k * Math.PI) / 12),
+        1.98 + 4.5 * Math.sin((k * Math.PI) / 12),
+        -11,
+        0.11,
+        0.12,
+        7.3,
+        white,
+      );
+    for (let j = 0; j <= 5; j++) {
+      const rib = new T.Mesh(
+        new T.TorusGeometry(4.53, 0.085, 5, 24, Math.PI),
+        new T.MeshLambertMaterial({ color: white }),
+      );
+      rib.position.set(0, 2, -14.5 + j * 1.4);
+      city.add(rib);
+    }
+  }
+  // Vertical gores form a stitched envelope, with a suspended wicker basket.
+  const balloons: T.Group[] = [];
+  function balloon(x: number, y: number, z: number, s: number, accent: string) {
+    const basket = new T.Group();
+    const profile = [
+      [0.35, 0],
+      [0.46, 0.32],
+      [1.1, 1.13],
+      [1.42, 1.82],
+      [1.49, 2.42],
+      [1.36, 3],
+      [1, 3.45],
+      [0.55, 3.71],
+      [0, 3.8],
+    ].map(([r, h]) => new T.Vector2(r, h));
+    const surface = new T.LatheGeometry(profile, 48);
+    const envelope = surface.toNonIndexed();
+    surface.dispose();
+    const colors = [];
+    for (let i = 0; i < envelope.attributes.position.count; i++) {
+      const sector = Math.floor(i / ((profile.length - 1) * 6));
+      const c = new T.Color(Math.floor(sector / 4) % 2 ? accent : "#fff5d9");
+      colors.push(c.r, c.g, c.b);
+    }
+    envelope.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+    basket.add(
+      new T.Mesh(envelope, new T.MeshLambertMaterial({ vertexColors: true })),
+    );
+    function part(
+      geo: T.BufferGeometry,
+      color: string,
+      x: number,
+      y: number,
+      z: number,
+    ) {
+      const mesh = new T.Mesh(geo, new T.MeshLambertMaterial({ color }));
+      mesh.position.set(x, y, z);
+      basket.add(mesh);
+    }
+    part(new T.CylinderGeometry(0.36, 0.3, 0.45, 12), wood, 0, -0.92, 0);
+    part(new T.CylinderGeometry(0.39, 0.38, 0.11, 12), "#693f2b", 0, -0.72, 0);
+    part(new T.CylinderGeometry(0.39, 0.35, 0.2, 16), accent, 0, 0, 0);
+    for (const a of [-0.21, 0.21])
+      for (const b of [-0.21, 0.21])
+        part(new T.BoxGeometry(0.036, 0.7, 0.036), "#805434", a, -0.35, b);
+    basket.position.set(x, y, z);
+    basket.scale.setScalar(s);
+    city.add(basket);
+    balloons.push(basket);
+  }
+  balloon(17, 17, 14, 1.5, "#f46332");
+  if (growth >= 4) {
+    balloon(-9, 7, -7, 1.12, "#ec497f");
+    balloon(9, 6, -9, 1.3, "#2084cf");
+  }
   const rotors: T.Group[] = [];
   for (const [x, z] of [
     [-44, -36],
@@ -427,7 +578,21 @@ export function district(light = false) {
       zones.get(key)!.push(item);
     }
     for (const zone of zones.values()) {
+      // Keep tiny details at the tail of each buffer. Orbit can skip them
+      // without uploading new transforms or changing the static shadow pass.
       const mesh = new T.InstancedMesh(geo, material, zone.length);
+      if (geo === cube) {
+        const sizeOf = (m: T.Matrix4) =>
+          Math.max(
+            Math.abs(m.elements[0]),
+            Math.abs(m.elements[2]),
+            Math.abs(m.elements[10]),
+          );
+        const main = zone.filter((item) => sizeOf(item.matrix) >= 0.22);
+        const detail = zone.filter((item) => sizeOf(item.matrix) < 0.22);
+        zone.splice(0, zone.length, ...main, ...detail);
+        layers.push({ mesh, full: zone.length, compact: main.length });
+      }
       zone.forEach(({ matrix, color }, i) => {
         mesh.setMatrixAt(i, matrix);
         mesh.setColorAt(i, color);
@@ -453,6 +618,7 @@ export function district(light = false) {
   traffic.frustumCulled = false;
   city.add(traffic);
   function animate(t: number) {
+    balloons.forEach((b, i) => (b.rotation.y = t * 0.09 + i));
     rotors.forEach((r, i) => (r.rotation.z = i + t * 0.45));
     for (let i = 0; i < 24; i++) {
       const side = i % 2 ? 1 : -1;
@@ -477,6 +643,8 @@ export function district(light = false) {
     city,
     animate,
     motion(moving: boolean) {
+      for (const { mesh, full, compact } of layers)
+        mesh.count = moving ? compact : full;
       for (const mesh of crowns)
         mesh.geometry = light || moving ? sparse : foliage;
     },

@@ -1,0 +1,201 @@
+.passport-hero {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1.2fr;
+  align-items: center;
+  padding: 25px;
+  gap: 24px;
+  border-radius: 24px;
+  background: #114d3e;
+  color: white;
+}
+.account-head,
+.xp-meter,
+.xp-meter a,
+.garden-link h3,
+.recommend,
+.trophies {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.account-head .portrait {
+  width: 64px;
+  border: 3px solid white;
+}
+.passport-hero small {
+  font-size: 13px;
+  color: #d7f6ad;
+}
+.passport-hero .account-head h2 {
+  font-size: 26px;
+}
+.xp-meter {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.xp-meter a {
+  font-weight: 800;
+  font-size: 24px;
+  gap: 6px;
+}
+.xp-meter span {
+  color: #e9f5de;
+}
+.xp-meter progress {
+  margin: 6px 0;
+  accent-color: #f8da56;
+}
+.inner .xp-meter progress::-webkit-progress-value {
+  background: #f8da56;
+}
+.inner .xp-meter progress::-webkit-progress-bar {
+  background: #ffffff30;
+}
+.garden-link {
+  background:
+    linear-gradient(#123d27ad, #103824f2),
+    url("/park.webp") center/cover;
+  border-radius: 15px;
+  padding: 18px;
+}
+.garden-link h3 {
+  margin: 8px 0;
+  justify-content: space-between;
+}
+.garden-link p {
+  color: white;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.progress-story {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 42px;
+  margin: 18px 0;
+}
+.progress-story .log {
+  justify-content: space-between;
+  padding: 8px 0;
+  margin-top: -7px;
+  font-weight: 700;
+}
+.progress-story .log small {
+  font-size: 12px;
+  font-weight: 550;
+  color: #54645f;
+}
+.progress-story .log b {
+  white-space: nowrap;
+}
+.recommend {
+  background: #e5f3dc;
+  border-radius: 16px;
+  padding: 12px;
+}
+.recommend .item {
+  width: 72px;
+}
+.recommend h3 {
+  margin-top: 4px;
+}
+.recommend svg:last-child {
+  margin-left: auto;
+  margin-right: 12px;
+}
+.segments {
+  display: flex;
+  gap: 6px;
+}
+.segments progress {
+  min-width: 0;
+}
+.trophies {
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--green);
+  min-height: 44px;
+}
+.trophies :is(.badge, .item) {
+  width: 40px;
+}
+.stamps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+}
+.stamps a {
+  text-align: center;
+  padding: 16px 6px;
+  border-top: 2px solid var(--line);
+  font-size: 14px;
+}
+.stamps a[data-earned="true"] {
+  border-color: #198854;
+}
+.stamps .item {
+  margin: 0 auto 12px;
+  width: 78px;
+  background: #fff3ba;
+  border-radius: 50%;
+  padding: 6px;
+}
+.stamps a[data-earned="false"] .item {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.stamps small {
+  font-size: 12px;
+  justify-content: center;
+  margin-top: 6px;
+}
+@media (max-width: 900px) {
+  .passport-hero {
+    grid-template-columns: 1fr 1fr;
+  }
+  .garden-link {
+    grid-column: 1/-1;
+  }
+  .progress-story {
+    gap: 22px;
+  }
+}
+@media (max-width: 660px) {
+  .passport-hero {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 18px;
+  }
+  .progress-story {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .passport-hero .account-head h2 {
+    font-size: 22px;
+  }
+  .xp-meter {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 3px 12px;
+    font-size: 12px;
+  }
+  .xp-meter span:last-child,
+  .xp-meter progress {
+    grid-column: 1/-1;
+  }
+  .xp-meter a {
+    font-size: 20px;
+  }
+  .garden-link {
+    padding: 13px;
+  }
+  .progress-story .line h3 {
+    font-size: 17px;
+  }
+  .stamps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

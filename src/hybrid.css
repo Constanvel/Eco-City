@@ -1,0 +1,133 @@
+.material-link {
+  display: inline-flex;
+  align-items: center;
+  margin: 6px 12px 0 0;
+  min-height: 40px;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--green);
+}
+.material-link svg {
+  width: 15px;
+}
+.garden-pill,
+.city-pass {
+  display: flex;
+  position: absolute;
+  z-index: 2;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: var(--shade);
+  align-items: center;
+}
+.garden-pill {
+  top: 8%;
+  right: 3%;
+  border-radius: 40px;
+  padding: 12px 15px;
+  gap: 9px;
+  font-size: 14px;
+}
+.garden-pill b {
+  color: var(--green);
+  background: #def3d8;
+  padding: 1px 8px;
+  border-radius: 18px;
+}
+.garden-pill svg:first-child {
+  color: #16854d;
+}
+.city-pass {
+  bottom: 6%;
+  left: max(5.5%, (100% - 1340px)/2);
+  gap: 13px;
+  padding: 13px 17px 13px 12px;
+  border-radius: 22px;
+  background: #113f33;
+  color: white;
+}
+.city-pass .seed {
+  width: 62px;
+}
+.city-pass small {
+  font-size: 12px;
+  color: #ceefad;
+}
+.city-pass small svg {
+  width: 15px;
+}
+.city-pass strong {
+  font-size: 18px;
+  letter-spacing: -0.03em;
+}
+.city-pass span {
+  margin-left: 12px;
+  display: grid;
+  place-items: center;
+  background: #cdf283;
+  color: #113629;
+  height: 38px;
+  width: 38px;
+  border-radius: 50%;
+}
+.city-pass:hover,
+.garden-pill:hover {
+  scale: 1.03;
+}
+.city-pass + .hint {
+  display: none;
+}
+.explorer:not(.full) {
+  height: clamp(590px, 70svh, 880px);
+}
+@media (max-width: 850px) {
+  .explorer:not(.full) {
+    height: clamp(540px, 66svh, 730px);
+  }
+  .city-pass {
+    left: 4%;
+    bottom: 4%;
+    border-radius: 16px;
+    padding: 10px;
+    gap: 8px;
+  }
+  .city-pass .seed {
+    width: 42px;
+  }
+  .city-pass small {
+    font-size: 10px;
+  }
+  .city-pass strong {
+    font-size: 14px;
+  }
+  .city-pass span {
+    margin: 0;
+    width: 28px;
+    height: 28px;
+  }
+  .garden-pill {
+    right: auto;
+    left: 4.5%;
+    top: calc(5% + 142px);
+    padding: 8px 12px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .explorer:has(.place) .tools {
+    bottom: auto;
+    top: calc(5% + 54px);
+  }
+  .place > small {
+    display: flex;
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .place p {
+    line-height: 1.4;
+  }
+}
+@media (max-width: 350px) {
+  .city-pass .seed {
+    display: none;
+  }
+}

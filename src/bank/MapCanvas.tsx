@@ -148,7 +148,7 @@ export default function MapCanvas({
     >
   >(new Map());
 
-  const [webglReady] = useState(() => supportsWebGL());
+  const [webglReady, setWebglReady] = useState(() => supportsWebGL());
   const [mapLoaded, setMapLoaded] = useState(false);
   const [sourceKind, setSourceKind] =
     useState<MapSourceKind>("openfreemap");
@@ -201,6 +201,7 @@ export default function MapCanvas({
           attributionControl: false,
         });
       } catch {
+        setWebglReady(false);
         return;
       }
 
@@ -548,6 +549,11 @@ export default function MapCanvas({
 
   return (
     <div className="bank-map-shell">
+      {!mapLoaded && (
+        <div className="bank-wait" role="status">
+          Menyiapkan peta Purwokerto…
+        </div>
+      )}
       <div
         className="bank-map-canvas"
         ref={containerRef}

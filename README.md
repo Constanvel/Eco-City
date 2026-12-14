@@ -4,9 +4,13 @@ Smart Waste Management & Education Platform
 
 > “Small Actions, Cleaner Cities, Better Future.”
 
-![Panorama EcoCity 3D](docs/screenshots/desktop.webp)
+![Panorama EcoCity 3D](docs/hybrid/explore-1440.webp)
 
-Prototipe frontend interaktif untuk XI PPLG 3. Jelajahi enam fasilitas di kota 3D atau pilih Semua fitur untuk membuka simulasi secara langsung. Sesi, foto, catatan, dan poin tersimpan di browser.
+Prototipe frontend interaktif untuk XI PPLG 3. Jelajahi tujuh lokasi di kota 3D atau pilih Semua fitur untuk membuka simulasi secara langsung. Sesi, foto, catatan, dan poin tersimpan di browser.
+
+Mulai dari Pusat Edukasi untuk mencoba 12 pelajaran dalam empat dunia. Gunakan profil demo untuk menyimpan XP, laporkan misi, lalu kembali ke Kebun Warga untuk melihat perkembangan kota virtual.
+
+[Jalur belajar dan panduan presentasi](docs/HYBRID.md) · [Tampilan ponsel](docs/hybrid/learn-390.webp)
 
 ## Daftar Isi
 
@@ -51,7 +55,7 @@ npm run e2e
 npm run preview
 ```
 
-Untuk hosting statis, gunakan perintah build dan direktori keluaran `dist`. HashRouter mendukung tautan langsung seperti `/#/bank` tanpa aturan rewrite. Seluruh peta dan aset tersedia lokal.
+Untuk hosting statis, gunakan perintah build dan direktori keluaran `dist`. HashRouter mendukung tautan langsung seperti `/#/bank` tanpa aturan rewrite. MapLibre mencoba memuat peta dasar OpenFreeMap dan menyediakan peta lokal jika layanan tidak tersedia.
 
 ## Project Overview
 
@@ -71,6 +75,8 @@ EcoCity berangkat dari kebiasaan membuang sampah tanpa memilahnya, kurangnya pem
 ## SDG 11 Alignment
 
 SDG 11 — Sustainable Cities and Communities bertujuan mewujudkan kota dan permukiman yang inklusif, aman, tangguh, dan berkelanjutan. EcoCity mendukung tujuan tersebut melalui edukasi pemilahan, informasi bank sampah, pencatatan sampah, dan tantangan yang mendorong kebiasaan mengelola sampah secara bertanggung jawab.
+
+Fokus utama pada [target 11.6](https://sdgs.un.org/goals/goal11) meliputi pengelolaan sampah kota. [SDG 12 — Responsible Consumption and Production](https://sdgs.un.org/goals/goal12) mendukung materi 3R dan pencegahan sampah (12.5) serta edukasi gaya hidup berkelanjutan (12.8). Progres virtual tidak mengukur pencapaian target PBB.
 
 ## Target Users
 
@@ -94,7 +100,7 @@ Katalog berikut memuat 20 fitur dari PRD dalam bentuk simulasi frontend. Kolom c
 | --- | --- | --- | --- |
 | 1 | Homepage | Publik | Menampilkan pengenalan EcoCity, slogan, informasi singkat, artikel terbaru, dan ajakan menjaga lingkungan. |
 | 2 | About Us | Publik | Menjelaskan latar belakang proyek, tujuan, visi, misi, dan alasan pentingnya menjaga kebersihan lingkungan. |
-| 3 | Waste Education | Publik | Menyediakan materi tentang sampah, dampaknya, pengelolaan, dan prinsip 3R (Reduce, Reuse, Recycle). |
+| 3 | Waste Education | Publik | Jalur Belajar, materi dan latihan bebas 3R (Reduce, Reuse, Recycle). Tamu dapat mencoba pelajaran pertama. Progres berurutan disimpan untuk profil demo. |
 | 4 | Waste Categories | Publik | Menjelaskan kategori organik, anorganik, kertas, sampah B3 rumah tangga, dan residu beserta contoh masing-masing. |
 | 5 | Waste Sorting Guide | Publik | Memberikan panduan langkah demi langkah untuk memilah dan membuang sampah sesuai kategorinya. |
 | 6 | Articles & Eco Tips | Publik | Menyediakan artikel dan tips tentang gaya hidup ramah lingkungan, pengurangan sampah plastik, dan kebiasaan menjaga kebersihan. Penyimpanan bacaan memerlukan akun. |
@@ -113,7 +119,7 @@ Login & Register berada dalam kelompok fitur akun pada PRD dan menjadi pintu mas
 | 12 | Waste Quiz | Setelah login | Menguji pengetahuan tentang pengelolaan sampah dan lingkungan melalui kuis interaktif yang menampilkan nilai dan pembahasan jawaban. |
 | 13 | Eco Challenge | Setelah login | Menawarkan tantangan seperti membawa botol minum sendiri, mengurangi plastik sekali pakai, memilah sampah, dan membersihkan lingkungan. Pengguna dapat menandai tantangan selesai dan mengunggah bukti kegiatan. Penyelesaian dicatat berdasarkan laporan pengguna. |
 | 14 | My Waste Tracker | Setelah login | Mencatat nama sampah, kategori, berat, tanggal, catatan, dan foto. Pengguna dapat menambah, melihat, mengubah, dan menghapus catatan sampahnya sendiri (CRUD). |
-| 15 | Eco Points & Achievement | Setelah login | Memberikan poin dan lencana berdasarkan aktivitas pengguna, seperti menyelesaikan kuis dan melaporkan penyelesaian tantangan. Pengguna dapat melihat riwayat poin dan lencananya. |
+| 15 | Eco Points & Achievement | Setelah login | Memberikan XP dan lencana berdasarkan pelajaran, peningkatan rekor kuis dan laporan tantangan. Pengguna dapat melihat riwayat poin dan lencananya. |
 | 16 | Community Sharing | Setelah login | Memungkinkan pengguna membuat postingan berisi foto, cerita, ide, atau pengalaman menjaga lingkungan, memberi like, dan menulis komentar. |
 | 17 | Bookmark / Saved Articles | Setelah login | Menyimpan artikel atau tips lingkungan agar dapat dibuka kembali. |
 | 18 | Smart Waste Search | Setelah login | Mencari informasi tentang jenis sampah dan cara penanganannya melalui kolom pencarian. |
@@ -151,7 +157,7 @@ Community tercantum di menu utama, sementara Community Sharing memerlukan login.
 | React, TypeScript, Vite, React Router | Antarmuka, pemeriksaan tipe, build statis, dan navigasi hash. |
 | CSS, Plus Jakarta Sans, Radix Dialog, Lucide | Tata letak responsif, tipografi, dialog, dan ikon. |
 | Three.js dan React Three Fiber | Kota prosedural, gerak kendaraan, turbin, kontrol kamera, dan pilihan fasilitas. |
-| MapLibre GL JS dan GeoJSON lokal | Peta ilustratif dengan penanda, pencarian, dan perspektif 3D. |
+| MapLibre GL JS dan GeoJSON lokal | Peta geografis, penanda fasilitas simulasi, pencarian, perspektif 3D dan peta cadangan. |
 | Zustand dan LocalStorage | Profil simulasi dan aktivitas per browser. |
 | Vitest, ESLint dan Playwright | Pengujian logika, pemeriksaan kode, dan pengujian browser. |
 
