@@ -1,4 +1,5 @@
 import * as T from "three";
+import { citizens } from "./citizens";
 import {
   bankWalk,
   schoolWalk,
@@ -720,6 +721,8 @@ export function district(light = false, growth = 0) {
       city.add(mesh);
     }
   }
+  const walkers = citizens(light);
+  city.add(walkers.group);
   const traffic = new T.InstancedMesh(cube, material, 48);
   const car = new T.Object3D();
   for (let i = 0; i < 24; i++) {
@@ -732,6 +735,8 @@ export function district(light = false, growth = 0) {
   traffic.frustumCulled = false;
   city.add(traffic);
   function animate(t: number) {
+    walkers.update(t);
+    if (light && t !== 0) return;
     balloons.forEach((b, i) => (b.rotation.y = t * 0.09 + i));
     rotors.forEach((r, i) => (r.rotation.z = i + t * 0.45));
     for (let i = 0; i < 24; i++) {

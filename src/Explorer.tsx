@@ -13,6 +13,8 @@ import {
   Maximize,
   Minimize,
   SlidersHorizontal,
+  Pause,
+  Play,
   Plus,
   Minus,
   RotateCcw,
@@ -51,6 +53,7 @@ export interface SceneProps {
   visible: Spot[];
   fail: () => void;
   light: boolean;
+  paused: boolean;
   growth: number;
   spotlight: boolean;
   onMove?: () => void;
@@ -79,6 +82,16 @@ export default function Explorer({ step, advance }: TourProps) {
   });
   const [fallback, fail] = useState(false),
     [light, quality] = useState(false);
+  const [paused, pause] = useState(false);
+  const [still, reduce] = useState(
+    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  useEffect(() => {
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => reduce(preference.matches);
+    preference.addEventListener("change", sync);
+    return () => preference.removeEventListener("change", sync);
+  }, []);
   const unavailable = useCallback(() => {
     expand(false);
     fail(true);
@@ -147,6 +160,7 @@ export default function Explorer({ step, advance }: TourProps) {
             >
               <City
                 {...{ action, selected, choose, visible, light, growth }}
+                paused={paused || still}
                 spotlight={step === 3 && !menu && !selected && !full}
                 onMove={step === 2 && !moved ? report : undefined}
                 fail={unavailable}
@@ -189,6 +203,15 @@ export default function Explorer({ step, advance }: TourProps) {
           {q && (
             <button aria-label="Hapus pencarian" onClick={() => query("")}>
               <X />
+            </button>
+          )}
+          {!fallback && !still && (
+            <button
+              title={paused ? "Lanjutkan animasi kota" : "Jeda animasi kota"}
+              aria-pressed={paused}
+              onClick={() => pause(!paused)}
+            >
+              {paused ? <Play /> : <Pause />}
             </button>
           )}
           <button

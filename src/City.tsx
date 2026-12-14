@@ -12,6 +12,7 @@ function Stage({
   choose,
   visible,
   light,
+  paused,
   growth,
   markers,
   spotlight,
@@ -36,7 +37,8 @@ function Stage({
     time: number;
   }>(null);
   const time = useRef(0);
-  const slowFrames = useRef(0);
+  const running = useRef(false);
+  const pending = useRef(0);
   const focus = selected ? sites[spots.indexOf(selected)] : null;
   useEffect(() => {
     const el = gl.domElement;
@@ -79,23 +81,34 @@ function Stage({
     gl.shadowMap.autoUpdate = false;
     gl.shadowMap.needsUpdate = true;
     invalidate();
-    slowFrames.current = 0;
-    if (light || reduced()) return;
-    let timer: number;
-    const observer = new IntersectionObserver(([entry]) => {
+    model.animate(time.current);
+  }, [gl, light, invalidate, model]);
+  useEffect(() => {
+    orbit.enableDamping = !reduced();
+    if (paused) return;
+    let visible = false;
+    let timer: number | undefined;
+    const sync = () => {
       window.clearInterval(timer);
-      if (entry.isIntersecting)
-        timer = window.setInterval(() => {
-          if (slowFrames.current >= 5) window.clearInterval(timer);
-          else if (!document.hidden) invalidate();
-        }, 50);
+      running.current = visible && !document.hidden;
+      // The first frame after suspension includes the hidden interval.
+      pending.current = -1;
+      if (running.current)
+        timer = window.setInterval(invalidate, light ? 100 : 50);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
     });
+    document.addEventListener("visibilitychange", sync);
     observer.observe(gl.domElement);
     return () => {
       observer.disconnect();
-      clearInterval(timer);
+      document.removeEventListener("visibilitychange", sync);
+      window.clearInterval(timer);
+      running.current = false;
     };
-  }, [gl, light, invalidate, model]);
+  }, [gl, light, invalidate, paused, orbit]);
   useEffect(() => {
     let restore: number | undefined;
     function moving() {
@@ -171,6 +184,7 @@ function Stage({
   }, [action, camera, orbit, invalidate, gl]);
   const lastView = useRef(new T.Matrix4());
   const lastProjection = useRef(new T.Matrix4());
+  const projection = useMemo(() => new T.Vector3(), []);
   const dirty = useRef(true);
   useEffect(() => {
     dirty.current = true;
@@ -195,11 +209,15 @@ function Stage({
     }
     orbit.update();
     camera.updateMatrixWorld();
-    if (!light && !reduced() && slowFrames.current < 5) {
-      // Stop requesting idle frames when even the ambient pass is too costly.
-      slowFrames.current = delta > 0.12 ? slowFrames.current + 1 : 0;
-      time.current += Math.min(0.08, delta);
-      model.animate(time.current);
+    if (running.current) {
+      const interval = light ? 0.094 : 0.044;
+      pending.current =
+        pending.current < 0 ? 0 : pending.current + Math.min(0.2, delta);
+      if (pending.current >= interval) {
+        time.current += pending.current;
+        pending.current = 0;
+        model.animate(time.current);
+      }
     }
     if (
       !dirty.current &&
@@ -213,9 +231,9 @@ function Stage({
     const occupied: { x: number; y: number; width: number }[] = [];
     let highlight = spotlight;
     sites.forEach(([x, z, h], i) => {
-      const v = new T.Vector3(x, i === 6 && growth >= 2 ? 7 : h, z).project(
-          camera,
-        ),
+      const v = projection
+          .set(x, i === 6 && growth >= 2 ? 7 : h, z)
+          .project(camera),
         el = markers[i];
       if (!el) return;
       el.style.transform =
