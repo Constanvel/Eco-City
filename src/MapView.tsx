@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -55,7 +55,10 @@ export default function MapView() {
 
   const [rawQuery, setRawQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [material, setMaterial] = useState<MaterialFilter>("semua");
+  const [params] = useSearchParams();
+  const [material, setMaterial] = useState<MaterialFilter>(
+    () => MATERIAL_ORDER.find((id) => id === params.get("material")) ?? "semua",
+  );
   const [category, setCategory] = useState<FacilityCategoryFilter>("semua");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);

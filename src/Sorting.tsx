@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, CheckCircle2, RotateCcw } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Item, Park, Seed, Bin, tint } from "./Art";
 import { categories } from "./state";
+import { MATERIAL_ORDER, MATERIALS } from "./bank/facilities";
 import { samples } from "./materials";
 
 const names = [
@@ -23,6 +24,17 @@ export function Reference() {
             <h3>{category}</h3>
             <b>{samples[i][0]}</b>
             <p>{samples[i][1]}</p>
+            {MATERIAL_ORDER.filter(
+              (id) => MATERIALS[id].ecoCategory === category,
+            ).map((id) => (
+              <Link
+                className="material-link"
+                key={id}
+                to={"/bank?material=" + id}
+              >
+                Peta · {MATERIALS[id].label} <ArrowRight />
+              </Link>
+            ))}
           </div>
         </section>
       ))}
