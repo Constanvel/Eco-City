@@ -303,8 +303,14 @@
   .atlas > a.primary {
     max-width: 184px;
   }
+  .view-learn.inner {
+    padding-top: 8px;
+  }
+  .view-learn.inner > h1 {
+    margin: 8px 0 14px;
+  }
   .board {
-    aspect-ratio: 1.38;
+    aspect-ratio: 1.48;
   }
   .unit-lead {
     padding: 17px;

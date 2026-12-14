@@ -33,6 +33,10 @@
   font-size: 14px;
   color: #394e49;
 }
+.view-community form.line button {
+  flex: none;
+  white-space: nowrap;
+}
 .author-info small {
   margin-left: auto;
   font-size: 12px;
