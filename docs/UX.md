@@ -4,6 +4,8 @@
 
 ## Perbandingan visual
 
+Lihat [perbandingan kota dan kontrol jeda](LIVING_CITY.md) untuk perubahan setelah audit ini.
+
 Lihat [perkenalan dan tur kota](ONBOARDING.md) untuk audit kunjungan pertama setelah integrasi kota 3D dan Jalur Belajar.
 
 Perbandingan mencakup 20 rute katalog, dua tampilan akses profil dan detail artikel. Tangkapan layar menggunakan Edge dengan pengurangan gerak, profil fiktif dan data awal. Setiap gambar menampilkan area pertama yang terlihat pada ukuran yang sama. Versi awal berasal dari d46bc0c, dengan isi yang sama seperti hasil penggabungan PR #2.

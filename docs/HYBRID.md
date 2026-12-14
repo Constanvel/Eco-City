@@ -2,6 +2,8 @@
 
 [README](../README.md) · [PRD](PRD.md) · [Teknis](TECHNICAL.md) · [Pengujian](QA.md)
 
+[Living City](LIVING_CITY.md) menambahkan aktivitas warga pada tujuh lokasi. Animasi terpisah dari XP dan empat tahap Kebun Warga.
+
 ## Tur presentasi
 
 Mulai dari beranda setelah perkenalan. Pilih Jelajahi Sendiri di akhir [tur Eco Guide](ONBOARDING.md) untuk mengikuti skenario ini.
