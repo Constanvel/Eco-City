@@ -1,4 +1,13 @@
 import * as T from "three";
+import {
+  bankWalk,
+  schoolWalk,
+  sortingWalk,
+  square,
+  paving,
+  width,
+  park,
+} from "./footpaths";
 
 // World coordinates use the same grid for navigation, labels and architecture.
 export const sites = [
@@ -199,7 +208,12 @@ export function district(light = false, growth = 0) {
       put(x, 0.001, z + bank * 1.75, 16.8, 0.11, bank ? 11.4 : 14.9, walk);
       put(x, 0.11, z + bank * 1.75, 15.65, 0.07, bank ? 10.15 : 13.65, grass);
       const near = Math.abs(x) < 60 && Math.abs(z) < 52;
-      if (near) {
+      const campus =
+        (z === 9 && (x === 0 || x === 20)) ||
+        (z === 27 && (x === 0 || x === -20)) ||
+        (x === 40 && z === -9) ||
+        (x === 0 && z === -9);
+      if (near && !campus) {
         for (let k = -2; k <= 2; k++) {
           if (z !== 27) tree(x + k * 3, z - 6.64, 0.58 + rand() * 0.42);
           if (Math.abs(z + k * 2.9 - 18) > 5)
@@ -287,7 +301,7 @@ export function district(light = false, growth = 0) {
       if (z === 18) continue;
       for (const side of [-1, 1])
         for (let m = -2; m <= 2; m++) {
-          if (j !== 1)
+          if (j !== 1 && !(x === -10 && j === 2 && side === -1))
             put(x + m * 0.5, 0.076, 18 * j + side * 2, 0.25, 0.01, 0.78, white);
           put(
             20 * j + 10 + side * 2,
@@ -344,7 +358,9 @@ export function district(light = false, growth = 0) {
     if (Math.abs(x) % 20 === 10) continue;
     for (const side of [-1, 1]) {
       const z = 18 + side * 5.52;
-      if (Math.abs(x) > 6 && (side < 0 || x % 20 !== -2)) tree(x, z, 0.69);
+      if (Math.abs(x) > 6 && Math.abs(x - 20) > 7 && Math.abs(x + 20) > 7)
+        tree(x, z, 0.69);
+      if (side < 0 && Math.abs(x - 20) < 5) continue;
       put(x + 1.45, 0.16, z - side * 0.9, 0.08, 1.6, 0.08, "#466257");
       disk(x + 1.45, 1.76, z - side * 0.9, 0.23, 0.23, "#fff3b5");
       put(x + 0.32, 0.19, z - side, 1.5, 0.22, 0.36, wood);
@@ -377,10 +393,15 @@ export function district(light = false, growth = 0) {
     );
   for (let i = 0; i < 45; i++) {
     const a = rand() * Math.PI * 2,
-      r = 4.1 + rand() * 2.3;
-    tree(20 + Math.cos(a) * r, -26 + Math.sin(a) * r, rand() * 0.65 + 0.5);
+      r = 4.97 + rand() * 1.6;
+    if (Math.sin(a) < 0.62 || i % 6 === 0)
+      tree(
+        park.x + Math.cos(a) * r,
+        park.z + Math.sin(a) * r,
+        0.46 + rand() * 0.49,
+      );
   }
-  disk(20, 0.2, -26, 4, 0.18, walk);
+  disk(park.x, 0.18, park.z, 4.18, 0.2, walk);
   disk(20, 0.4, -26, 2.9, 0.32, white);
   disk(20, 0.73, -26, 2.7, 0.08, "#47d4d9");
   disk(20, 0.78, -26, 0.37, 1.55, white);
@@ -391,6 +412,73 @@ export function district(light = false, growth = 0) {
   tree(19, 7, 1, 5.6);
   for (let i = 0; i < 3; i++)
     block(34.5 + i * 4.6, -8, 4.5, 8, i === 0 ? 3 : 2, 0, "#29b4a0");
+  // Paving is built from the same dimensions as the routes. Only the
+  // school link crosses a road: a raised crossing on a traffic-free street.
+  function path(x: number, z: number, w: number, d: number, color = walk) {
+    put(x, 0.08, z, w, paving - 0.08, d, color);
+  }
+  const { west, east, north, south } = bankWalk;
+  for (const z of [north, south])
+    path((west + east) / 2, z, east - west + width, width);
+  for (const x of [west, east])
+    path(x, (north + south) / 2, width, south - north - width);
+  const school = schoolWalk;
+  path(
+    (school.east + school.west) / 2,
+    school.south,
+    school.east - school.west + width,
+    width,
+  );
+  for (const x of [school.east, school.west]) {
+    path(
+      x,
+      (school.north + school.south - width) / 2,
+      width,
+      school.south - school.north,
+    );
+  }
+  path(
+    (sortingWalk.east + sortingWalk.west) / 2,
+    sortingWalk.z,
+    sortingWalk.east - sortingWalk.west + width,
+    width,
+  );
+  disk(square.x, 0.08, square.z, square.radius + 0.46, paving - 0.08, walk);
+  for (let i = -3; i <= 3; i++)
+    put(-10 + i * 0.45, paving, school.south, 0.22, 0.008, width, "#ffee91");
+  // Clear entrances leave headroom under the awnings.
+  function entrance(x: number, z: number, tone: string) {
+    put(x, 0.17, z, 1.65, 1.06, 0.19, "#214e5b");
+    put(x, 1.2, z + 0.25, 2.5, 0.12, 0.86, tone);
+    for (const sign of [-1, 1])
+      put(x + 0.72 * sign, 0.17, z + 0.1, 0.085, 1.05, 0.09, white);
+  }
+  entrance(-22, 30, "#ffad41");
+  entrance(0, 29.93, "#ef8531");
+  entrance(-0.46, 11.83, "#24a477");
+  entrance(20, 12.22, wood);
+  for (let i = 0; i < 3; i++) {
+    const color = ["#ffb42e", "#217fce", "#008b65"][i];
+    put(34.5 + i * 4.6, 0.17, -3.95, 1.38, 0.72, 0.5, color);
+    put(34.5 + i * 4.6, 0.89, -3.95, 1.45, 0.1, 0.55, white);
+  }
+  for (const [x, z] of [
+    [-27, 32],
+    [-25, 32],
+    [-14, 32],
+    [3, 32],
+    [5, 31],
+    [-4, 31.8],
+    [7.43, 5],
+    [4, 3.45],
+    [13, 9],
+    [26.8, 9],
+    [15, 3],
+    [24, 2.8],
+    [46, -3],
+    [32.7, -3],
+  ])
+    tree(x, z, 0.7);
   // The learning garden shares the district's instancing and shadow passes.
   put(0, 0.185, -9, 13, 0.08, 11, "#e9cc95");
   put(0, 0.27, -9, 1.65, 0.05, 13, walk);
