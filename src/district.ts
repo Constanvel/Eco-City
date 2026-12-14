@@ -28,6 +28,7 @@ export function district(light = false, growth = 0) {
   const sparse = new T.IcosahedronGeometry(1, 0);
   sparse.setAttribute("normal", sparse.getAttribute("position").clone());
   const crowns: T.InstancedMesh[] = [];
+  const layers: { mesh: T.InstancedMesh; full: number; compact: number }[] = [];
   const batches = new Map<
     T.BufferGeometry,
     { matrix: T.Matrix4; color: T.Color }[]
@@ -510,7 +511,7 @@ export function district(light = false, growth = 0) {
     city.add(basket);
     balloons.push(basket);
   }
-  balloon(24, 14, 12, 1.6, "#f46332");
+  balloon(17, 17, 14, 1.5, "#f46332");
   if (growth >= 4) {
     balloon(-9, 7, -7, 1.12, "#ec497f");
     balloon(9, 6, -9, 1.3, "#2084cf");
@@ -577,7 +578,21 @@ export function district(light = false, growth = 0) {
       zones.get(key)!.push(item);
     }
     for (const zone of zones.values()) {
+      // Keep tiny details at the tail of each buffer. Orbit can skip them
+      // without uploading new transforms or changing the static shadow pass.
       const mesh = new T.InstancedMesh(geo, material, zone.length);
+      if (geo === cube) {
+        const sizeOf = (m: T.Matrix4) =>
+          Math.max(
+            Math.abs(m.elements[0]),
+            Math.abs(m.elements[2]),
+            Math.abs(m.elements[10]),
+          );
+        const main = zone.filter((item) => sizeOf(item.matrix) >= 0.22);
+        const detail = zone.filter((item) => sizeOf(item.matrix) < 0.22);
+        zone.splice(0, zone.length, ...main, ...detail);
+        layers.push({ mesh, full: zone.length, compact: main.length });
+      }
       zone.forEach(({ matrix, color }, i) => {
         mesh.setMatrixAt(i, matrix);
         mesh.setColorAt(i, color);
@@ -628,6 +643,8 @@ export function district(light = false, growth = 0) {
     city,
     animate,
     motion(moving: boolean) {
+      for (const { mesh, full, compact } of layers)
+        mesh.count = moving ? compact : full;
       for (const mesh of crowns)
         mesh.geometry = light || moving ? sparse : foliage;
     },

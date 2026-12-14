@@ -34,8 +34,8 @@ function Stage({
   const model = useMemo(() => district(light, growth), [light, growth]);
   const orbit = useMemo(() => new OrbitControls(camera), [camera]);
   const fly = useRef<null | {
-    from: T.Vector3;
-    to: T.Vector3;
+    start: T.Spherical;
+    end: T.Spherical;
     origin: T.Vector3;
     target: T.Vector3;
     time: number;
@@ -96,7 +96,7 @@ function Stage({
     function moving() {
       if (restore === undefined) {
         model.motion(true);
-        setDpr(light ? 0.6 : 0.75);
+        setDpr(light ? 0.55 : 0.68);
       }
       clearTimeout(restore);
       restore = window.setTimeout(() => {
@@ -145,9 +145,18 @@ function Stage({
       if (gl.domElement.clientWidth > 850) target.add(new T.Vector3(-3, 0, 2));
       to = target.clone().add(new T.Vector3(13, 14, 20));
     }
+    // Shortest arc keeps the camera above roofs even after a half turn.
+    const start = new T.Spherical().setFromVector3(from.sub(origin));
+    const end = new T.Spherical().setFromVector3(to.sub(target));
+    end.theta =
+      start.theta +
+      Math.atan2(
+        Math.sin(end.theta - start.theta),
+        Math.cos(end.theta - start.theta),
+      );
     fly.current = {
-      from,
-      to,
+      start,
+      end,
       origin,
       target,
       time: initialized.current && !reduced() ? 0 : 1,
@@ -155,13 +164,27 @@ function Stage({
     initialized.current = true;
     invalidate();
   }, [action, camera, orbit, invalidate, gl]);
+  const lastView = useRef(new T.Matrix4());
+  const lastProjection = useRef(new T.Matrix4());
+  const dirty = useRef(true);
+  useEffect(() => {
+    dirty.current = true;
+    invalidate();
+  }, [selected, visible, invalidate, size]);
   useFrame((_, delta) => {
     const tween = fly.current;
     if (tween) {
       tween.time = Math.min(1, tween.time + Math.min(delta, 0.23) * 1.35);
       const t = 1 - (1 - tween.time) ** 3;
       orbit.target.lerpVectors(tween.origin, tween.target, t);
-      camera.position.lerpVectors(tween.from, tween.to, t);
+      const { start, end } = tween;
+      camera.position
+        .setFromSphericalCoords(
+          T.MathUtils.lerp(start.radius, end.radius, t),
+          T.MathUtils.lerp(start.phi, end.phi, t),
+          T.MathUtils.lerp(start.theta, end.theta, t),
+        )
+        .add(orbit.target);
       if (tween.time === 1) fly.current = null;
       else invalidate();
     }
@@ -173,6 +196,15 @@ function Stage({
       time.current += Math.min(0.08, delta);
       model.animate(time.current);
     }
+    if (
+      !dirty.current &&
+      lastView.current.equals(camera.matrixWorld) &&
+      lastProjection.current.equals(camera.projectionMatrix)
+    )
+      return;
+    lastView.current.copy(camera.matrixWorld);
+    lastProjection.current.copy(camera.projectionMatrix);
+    dirty.current = false;
     const occupied: { x: number; y: number; width: number }[] = [];
     sites.forEach(([x, z, h], i) => {
       const v = new T.Vector3(x, i === 6 && growth >= 2 ? 7 : h, z).project(
@@ -297,8 +329,8 @@ export default function City(props: SceneProps) {
     <Boundary fail={props.fail}>
       <Canvas
         frameloop="demand"
-        shadows="soft"
-        gl={{ antialias: true, alpha: true }}
+        shadows="basic"
+        gl={{ antialias: window.innerWidth > 850, alpha: true }}
         dpr={props.light ? 0.72 : [1, 1.5]}
         camera={{ position: [32, 36, 54], near: 0.5, far: 320, fov: 37 }}
       >
