@@ -112,7 +112,7 @@ export const MATERIALS: Record<MaterialId, MaterialMeta> = {
     tint: "#fdece9",
     ecoCategory: "B3 rumah tangga",
     prepTip:
-      "Simpan baterai, lampu, atau perangkat kecil terpisah dalam wadah kering tertutup.",
+      "Tanyakan kepada pengelola setempat tentang layanan khusus baterai, lampu, dan perangkat kecil.",
   },
 };
 
@@ -216,7 +216,7 @@ export const FACILITIES: WasteFacility[] = [
       "Titik pengumpulan edukatif untuk kemasan terpilah, botol kaca, dan limbah elektronik kecil atau baterai rumah tangga.",
     materials: ["plastik", "elektronik", "kaca"],
     sortingTips: [
-      "Tutup kutub baterai bekas dengan selotip bening agar tidak memicu korsleting.",
+      "Baterai bekas termasuk B3 rumah tangga. Cari informasi layanan resmi bersama orang dewasa.",
       "Mintalah pendampingan orang dewasa saat membawa lampu atau perangkat B3.",
     ],
     highlights: ["Wadah khusus B3", "Dekat area sekolah"],
