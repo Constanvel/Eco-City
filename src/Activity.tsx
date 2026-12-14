@@ -1,8 +1,9 @@
 import { Seed, Item, Portrait, tint, Bin } from "./Art";
+import "./activity.css";
 import Calculator from "./Calculator";
 import { Ranking, Points } from "./Rewards";
 import { createElement, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Heart, Check } from "lucide-react";
 import { pages, match, type Page } from "./catalog";
 import {
@@ -19,6 +20,7 @@ import {
   type Data,
   type Post,
 } from "./state";
+import { missions } from "./course";
 import { samples } from "./materials";
 import { Photo, Tracker } from "./Tracker";
 
@@ -93,6 +95,7 @@ function Quiz({ scores }: Pick<Data, "scores">) {
               Ulangi kuis
             </button>
             <Link to="/points">Lihat Eco Points →</Link>
+            <Link to="/home?spot=garden">Lihat perkembangan kebun →</Link>
           </>
         ) : (
           <>
@@ -178,6 +181,7 @@ function Challenge({ reports }: Pick<Data, "reports">) {
   const [active, set] = useState(-1),
     [photo, attach] = useState(""),
     [note, write] = useState("");
+  const [posted, announce] = useState<number>();
   return (
     <div className="missions stack">
       <h3>
@@ -192,6 +196,19 @@ function Challenge({ reports }: Pick<Data, "reports">) {
         Penyelesaian berdasarkan laporan simulasi pengguna. Bukti tersimpan
         lokal tanpa verifikasi. Setiap tantangan memberi 25 poin sekali.
       </p>
+      {posted !== undefined && (
+        <div className="mission-success" role="status">
+          <Seed happy />
+          <div>
+            <h3>+25 XP · {challenges[posted]}</h3>
+            <p>Laporan tersimpan di profil demo.</p>
+          </div>
+          <Link to="/home?spot=garden">Lihat kebun</Link>
+          <Link className="primary" to={"/community?mission=" + posted}>
+            Bagikan cerita
+          </Link>
+        </div>
+      )}
       <div className="mission-grid">
         {challenges.map((label, i) => {
           const report = reports.find((r) => r.id === i);
@@ -221,6 +238,12 @@ function Challenge({ reports }: Pick<Data, "reports">) {
                   </button>
                 )}
               </div>
+              <div className="brief">
+                <b>
+                  {missions[i][0]} · {missions[i][1]}
+                </b>
+                <p>{missions[i][2]}</p>
+              </div>
               {active === i && !report && (
                 <>
                   <label>
@@ -236,7 +259,15 @@ function Challenge({ reports }: Pick<Data, "reports">) {
                     className="primary"
                     disabled={!photo && !note.trim()}
                     onClick={() => {
-                      if (complete(i, note.trim(), photo)) set(-1);
+                      if (complete(i, note.trim(), photo)) {
+                        set(-1);
+                        announce(i);
+                        requestAnimationFrame(() =>
+                          document
+                            .querySelector(".mission-success")
+                            ?.scrollIntoView({ block: "nearest" }),
+                        );
+                      }
                     }}
                   >
                     Laporkan selesai
@@ -257,6 +288,9 @@ function Challenge({ reports }: Pick<Data, "reports">) {
             <small role="status">{r.date} · +25 poin</small>
             <b>{challenges[r.id]}</b>
             {r.note}
+            <Link className="more" to={"/community?mission=" + r.id}>
+              Tulis cerita dari misi ini →
+            </Link>
             {r.photo && (
               <img className="cover" src={r.photo} alt="Bukti simulasi" />
             )}
@@ -266,7 +300,15 @@ function Challenge({ reports }: Pick<Data, "reports">) {
   );
 }
 function Community({ posts, user }: { posts: Post[]; user: string }) {
-  const [body, type] = useState(""),
+  const [params, clear] = useSearchParams();
+  const report = useDemo((s) =>
+    s.profiles[user].reports.find(
+      (r) => String(r.id) === params.get("mission"),
+    ),
+  );
+  const [body, type] = useState(
+      report ? challenges[report.id] + ". " + report.note : "",
+    ),
     [photo, attach] = useState("");
   function patch(post: Post) {
     return update({ posts: posts.map((p) => (p.id === post.id ? post : p)) });
@@ -300,6 +342,7 @@ function Community({ posts, user }: { posts: Post[]; user: string }) {
               ],
             })
           ) {
+            if (report) clear({}, { replace: true });
             type("");
             attach("");
           }
@@ -313,17 +356,44 @@ function Community({ posts, user }: { posts: Post[]; user: string }) {
             onChange={(e) => type(e.target.value)}
           />
         </label>
+        {report && (
+          <p>
+            Draf dari misi. Periksa cerita sebelum membagikannya. Foto bukti
+            tetap pribadi di profil demo.
+          </p>
+        )}
         <Photo value={photo} change={attach} />
         <button className="primary" disabled={!body.trim() && !photo}>
           Kirim postingan
         </button>
       </form>
+      {!posts.length && (
+        <p>Ceritakan aksi pertamamu untuk memulai percakapan.</p>
+      )}
       {posts.map((p) => (
         <article className="panel stack" key={p.id}>
-          <h3 className="author">
-            <Portrait id={p.id === "0" ? 0 : p.id === "1" ? 1 : 3} />
-            {p.author}
-          </h3>
+          <details className="author-info">
+            <summary className="author">
+              <Portrait id={p.id === "0" ? 0 : p.id === "1" ? 1 : 3} />
+              {p.author}
+              <small>
+                {["0", "1"].includes(p.id) ? "Warga demo" : "Kamu"} ▾
+              </small>
+            </summary>
+            {p.id === "0" ? (
+              <p>
+                Penggemar kerajinan dari karton.{" "}
+                <Link to="/ideas">Temukan ide pakai ulang →</Link>
+              </p>
+            ) : p.id === "1" ? (
+              <p>
+                Anggota kelompok piknik Taman Eco.{" "}
+                <Link to="/challenge">Pilih aksi bersama →</Link>
+              </p>
+            ) : (
+              <Link to="/profile">Buka profil demo →</Link>
+            )}
+          </details>
           <p>{p.body}</p>
           {p.photo && (
             <img className="cover" src={p.photo} alt="Foto aktivitas" />
