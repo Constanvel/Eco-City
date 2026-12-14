@@ -117,6 +117,11 @@
     bottom: auto;
     top: calc(5% + 54px);
   }
+  .place > small {
+    display: flex;
+    font-size: 12px;
+    margin-top: 4px;
+  }
   .place p {
     line-height: 1.4;
   }

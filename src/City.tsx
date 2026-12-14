@@ -232,7 +232,7 @@ function Stage({
         px > size.width - edge ||
         py < 75 ||
         (!selected &&
-          py < (size.width <= 850 ? 214 : 235) &&
+          py < (size.width <= 850 ? 230 : 259) &&
           px <
             (size.width <= 850
               ? 375
