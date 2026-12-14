@@ -330,10 +330,10 @@ export default function City(props: SceneProps) {
     <>
       <Canvas
         frameloop="demand"
-        shadows="basic"
+        shadows="soft"
         gl={{ antialias: window.innerWidth > 850, alpha: true }}
         dpr={props.light ? 0.72 : [1, 1.5]}
-        camera={{ position: [32, 36, 54], near: 0.5, far: 320, fov: 37 }}
+        camera={{ position: [32, 36, 54], near: 1, far: 280, fov: 37 }}
       >
         <Stage {...props} markers={markers.current} />
       </Canvas>
