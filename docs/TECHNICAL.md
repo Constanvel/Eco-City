@@ -2,11 +2,13 @@
 
 [README](../README.md) · [PRD](PRD.md) · [Laporan pengujian](QA.md)
 
+[Jalur belajar, aturan progres dan galeri terkini](HYBRID.md)
+
 ## Alur presentasi
 
 1. Di Jelajahi, seret kota untuk mengorbit, gunakan tombol zoom atau roda mouse, dan geser dengan tombol kanan untuk pan. Pada layar sentuh, gunakan satu jari untuk memutar dan dua jari untuk pan atau pinch. Ikon layar penuh memperluas kota hingga memenuhi viewport. Tombol panah melingkar mengembalikan kamera.
 2. Pilih Bank Sampah di kota. Buka peta, aktifkan perspektif 3D, lalu pilih material dan penanda. Fasilitas, alamat, kontak, dan koordinat adalah data demo.
-3. Di Belajar, pilih salah satu prinsip 3R dan cocokkan dengan contoh. Buka Panduan Memilah, seret atau pilih wadah untuk setiap benda. Panduan referensi dapat dibuka sejak awal. Buka kuis, masuk sebagai Ayu, lalu jawab lima pertanyaan. Periksa poin di Dashboard, lalu buka Peringkat dan Koleksi lencana.
+3. Di Belajar, coba jalur empat dunia. Di Latihan bebas, pilih salah satu prinsip 3R dan cocokkan dengan contoh. Buka Panduan Memilah, seret atau pilih wadah untuk setiap benda. Panduan referensi dapat dibuka sejak awal. Buka kuis, masuk sebagai Ayu, lalu jawab lima pertanyaan. Periksa poin di Dashboard, lalu buka Peringkat dan Koleksi lencana.
 4. Pilih Catatan Sampah. Tambah, cari dan ubah catatan. Muat ulang halaman untuk memeriksa data lokal. Di Kalkulator, coba 0,125 kg organik dan 0,375 kg kertas. Grafik menunjukkan 25% dan 75%.
 5. Pilih Eco Challenge, tulis laporan atau pilih foto. Periksa riwayat dan lencana. Buat postingan komunitas, lalu beri like dan komentar.
 6. Buka Profil untuk keluar atau pilih Reset Demo Data dan konfirmasi. Reset mengembalikan semua profil ke kondisi awal dengan satu akun fiktif Ayu dan dua postingan contoh.
@@ -21,6 +23,7 @@
 | Bank Sampah | Waste Bank Locator | Publik |
 | Balai Komunitas | Community Sharing | Sesi demo |
 | Taman Eco | Eco Challenge | Sesi demo |
+| Kebun Warga | Tahap kota, pelajaran, tantangan atau dashboard | Publik, aksi mengikuti akses tujuan |
 
 Label disaring berdasarkan bidang pandang, tabrakan antarlabel, dan ruang kontrol. Gunakan kolom pencarian lokasi untuk memilih fasilitas di luar pandangan. Direktori Semua fitur tetap tersedia di luar penjelajah.
 
@@ -31,7 +34,8 @@ Label disaring berdasarkan bidang pandang, tabrakan antarlabel, dan ruang kontro
 | src/main.tsx, src/catalog.ts | HashRouter, menu, akses publik, tautan fitur dan landmark. |
 | src/Explorer.tsx, src/City.tsx | Pencarian, penyaringan, panel lokasi, kontrol kamera, interpolasi dan proyeksi penanda ke layar. |
 | src/district.ts | Geometri, vegetasi, jalan, bangunan, bayangan, lalu lintas dan turbin. |
-| src/MapView.tsx | GeoJSON lokal, MapLibre, filter fasilitas, penanda dan panel detail. |
+| src/MapView.tsx, src/bank/ | MapLibre, OpenFreeMap, GeoJSON cadangan, filter fasilitas, penanda dan panel detail. |
+| src/course.ts, src/Trail.tsx, src/Dashboard.tsx | Dunia, pelajaran, peta ilustrasi, tahapan kota, rekomendasi dan progres. |
 | src/Education.tsx, src/Sorting.tsx, src/materials.ts | Materi 3R, latihan pemilahan, referensi kategori dan artikel. |
 | src/Calculator.tsx, src/Rewards.tsx | Komposisi berdasarkan input, urutan peringkat dan koleksi lencana. |
 | src/Art.tsx | Ilustrasi SVG untuk materi, wadah, avatar, lencana dan pendamping belajar. |
@@ -45,7 +49,7 @@ Zustand menyimpan profil aktif dan data per profil. Perubahan ditulis sebagai JS
 
 Foto diubah ukurannya hingga sisi terpanjang 640 piksel lalu dikodekan sebagai JPEG. Kapasitas mengikuti kuota browser. Komentar dan like berlaku pada salinan forum milik profil tersebut. Berat menggunakan kilogram dengan ketelitian 0,001 kg.
 
-Kuis memberi 20 poin per jawaban benar. Hanya peningkatan nilai tertinggi yang menambah poin total. Empat laporan tantangan memberi masing-masing 25 poin sekali berdasarkan ID tantangan. Lencana terbuka pada 25, 100 dan 200 poin. Angka ini merupakan aturan demonstrasi.
+Kuis memberi 20 poin per jawaban benar. Hanya peningkatan nilai tertinggi yang menambah poin total. Enam laporan tantangan memberi masing-masing 25 poin sekali berdasarkan ID tantangan. Lencana poin terbuka pada 25, 100 dan 200 poin. Empat lencana dunia dan satu lencana aksi mengikuti riwayat. Setiap dunia memberi 40 XP. Angka ini merupakan aturan demonstrasi.
 
 ## Sistem visual dan interaksi
 
@@ -59,7 +63,7 @@ Kuis memberi 20 poin per jawaban benar. Hanya peningkatan nilai tertinggi yang m
 
 Kota dibuat langsung dengan Three.js menggunakan tata letak deterministik, instancing per zona dan tekstur bayangan yang dibuat di browser. Pergantian rute melepaskan sumber daya kota sebelum peta digunakan. Mode hemat menurunkan resolusi, menyederhanakan vegetasi dan menonaktifkan gerak otomatis serta bayangan dinamis. Jika WebGL gagal, kota memakai gambar pratinjau dan daftar tujuan. Peta menyediakan daftar fasilitas yang dapat dipilih.
 
-Empat WebP di public merupakan render kota proyek. Untuk membuat ulang, jalankan Vite pada localhost port 5173 dan jalankan `node scripts/render-previews.mjs` setelah memasang Chromium Playwright. Model dan data peta bersifat orisinal. Distribusi statis menggunakan isi dist. Vercel dapat menggunakan preset Vite dengan build `npm run build` dan output `dist`. Aplikasi berjalan tanpa konfigurasi layanan peta atau variabel lingkungan.
+Empat WebP di public merupakan render kota proyek. Untuk membuat ulang, jalankan Vite pada localhost port 5173 dan jalankan `node scripts/render-previews.mjs` setelah memasang Chromium Playwright. Kota dan data fasilitas simulasi dibuat di proyek ini. Peta dasar daring memakai OpenFreeMap, OpenMapTiles dan OpenStreetMap dengan atribusi di layar. Distribusi statis menggunakan isi dist. Vercel dapat menggunakan preset Vite dengan build `npm run build` dan output `dist`. Aplikasi berjalan tanpa konfigurasi layanan peta atau variabel lingkungan.
 
 ## Referensi desain
 
