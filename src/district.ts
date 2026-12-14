@@ -713,8 +713,13 @@ export function district(light = false, growth = 0) {
         mesh.setColorAt(i, color);
       });
       if (geo === foliage) {
-        crowns.push(mesh);
-        if (light) mesh.geometry = sparse;
+        // Distant groves keep the compact silhouette even at rest.
+        const distant = zone.every(
+          ({ matrix: { elements: m } }) =>
+            Math.abs(m[12]) > 38 || Math.abs(m[14]) > 36,
+        );
+        if (!distant) crowns.push(mesh);
+        if (light || distant) mesh.geometry = sparse;
       }
       mesh.castShadow = true;
       mesh.receiveShadow = true;
@@ -723,38 +728,69 @@ export function district(light = false, growth = 0) {
   }
   const walkers = citizens(light);
   city.add(walkers.group);
-  const traffic = new T.InstancedMesh(cube, material, 48);
-  const car = new T.Object3D();
-  for (let i = 0; i < 24; i++) {
-    traffic.setColorAt(
-      i * 2,
-      new T.Color(pick([white, "#ed6633", "#339795", "#ffb629"])),
-    );
-    traffic.setColorAt(i * 2 + 1, new T.Color("#385665"));
-  }
+  // Three east-west roads, two directions and four equally spaced slots per
+  // lane. Vehicles reset in the fog at the outer edge, never on the quay.
+  const traffic = new T.InstancedMesh(cube, material, 24 * 7);
+  traffic.instanceMatrix.setUsage(T.DynamicDrawUsage);
   traffic.frustumCulled = false;
+  traffic.raycast = () => {};
+  traffic.name = "Angkutan";
   city.add(traffic);
+  const car = new T.Object3D(),
+    paint = new T.Color();
+  let initial = true;
+  function body(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    tint: number,
+  ) {
+    car.position.set(x, y, z);
+    car.scale.set(w, h, d);
+    car.updateMatrix();
+    if (initial) traffic.setColorAt(traffic.count, paint.setHex(tint));
+    traffic.setMatrixAt(traffic.count++, car.matrix);
+  }
+  const paints = [0xf6f0d5, 0xe45434, 0x039395, 0xffba29];
   function animate(t: number) {
     walkers.update(t);
-    if (light && t !== 0) return;
-    balloons.forEach((b, i) => (b.rotation.y = t * 0.09 + i));
-    rotors.forEach((r, i) => (r.rotation.z = i + t * 0.45));
-    for (let i = 0; i < 24; i++) {
-      const side = i % 2 ? 1 : -1;
-      const bus = i % 4 === 0;
-      car.position.set(
-        (((i * 17 + t * (3 + (i % 4))) % 108) - 54) * side,
-        bus ? 0.48 : 0.32,
-        ((i % 3) - 1) * 18 - 18 + side * 0.73,
-      );
-      car.scale.set(bus ? 3.3 : 1.4, bus ? 0.82 : 0.45, 0.74);
-      car.updateMatrix();
-      traffic.setMatrixAt(i * 2, car.matrix);
-      car.position.y += bus ? 0.14 : 0.22;
-      car.scale.set(bus ? 3.32 : 0.85, 0.29, bus ? 0.76 : 0.68);
-      car.updateMatrix();
-      traffic.setMatrixAt(i * 2 + 1, car.matrix);
+    if (!light) {
+      balloons.forEach((b, i) => (b.rotation.y = t * 0.09 + i));
+      rotors.forEach((r, i) => (r.rotation.z = i + t * 0.45));
     }
+    traffic.count = 0;
+    for (let i = 0; i < 24; i++) {
+      const row = i % 3,
+        lane = i % 6,
+        side = i % 2 ? 1 : -1;
+      const x =
+        (((108 + lane * 17 + Math.floor(i / 6) * 54 + t * (3.2 + lane * 0.28)) %
+          216) -
+          108) *
+        side;
+      const z = (row - 2) * 18 + side * 0.73;
+      const truck = i === 2 || i === 13,
+        bus = !truck && i % 4 === 0;
+      const length = bus ? 3.3 : truck ? 2.52 : 1.55;
+      const tint = truck ? 0x128559 : paints[(i + row) % 4];
+      body(x, 0.385, z, length, 0.44, 0.78, tint);
+      if (truck) {
+        body(x - side * 0.4, 0.82, z, 1.61, 0.79, 0.84, 0x35994b);
+        body(x + side * 0.83, 0.78, z, 0.75, 0.4, 0.72, 0x255d65);
+        body(x + side * 0.83, 1.02, z, 0.87, 0.08, 0.76, 0xffb626);
+        body(x - side * 0.4, 0.82, z, 0.3, 0.3, 0.85, 0xf6f4d4);
+      } else {
+        body(x, 0.68, z, bus ? 3.19 : 0.91, bus ? 0.36 : 0.26, 0.72, 0x23495b);
+        body(x, bus ? 0.89 : 0.84, z, bus ? 3.23 : 0.88, 0.09, 0.73, 0xfff7dc);
+        if (bus) body(x + side * 0.97, 0.66, z, 0.38, 0.52, 0.75, 0xadcbd1);
+      }
+      for (let end = -1; end <= 1; end += 2)
+        body(x + end * length * 0.32, 0.197, z, 0.28, 0.28, 0.807, 0x233034);
+    }
+    initial = false;
     traffic.instanceMatrix.needsUpdate = true;
   }
   animate(0);
