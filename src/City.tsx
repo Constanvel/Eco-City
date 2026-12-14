@@ -160,8 +160,13 @@ function Stage({
     } else {
       const [x, z] = sites[spots.indexOf(cmd)];
       target.set(x, 2, z);
-      if (gl.domElement.clientWidth > 850) target.add(new T.Vector3(-3, 0, 2));
-      to = target.clone().add(new T.Vector3(13, 14, 20));
+      // Look along the open street to keep the sorting bays clear of the towers.
+      const sorting = cmd.key === "sorting";
+      if (gl.domElement.clientWidth > 850)
+        target.add(new T.Vector3(-3, 0, sorting ? -1.5 : 2));
+      to = target
+        .clone()
+        .add(sorting ? new T.Vector3(-7, 15, 15) : new T.Vector3(13, 14, 20));
     }
     // Shortest arc keeps the camera above roofs even after a half turn.
     const start = new T.Spherical().setFromVector3(from.sub(origin));

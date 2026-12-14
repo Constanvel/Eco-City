@@ -17,7 +17,7 @@ export const sites = [
   [20, -26, 3],
   [0, 27, 4],
   [20, 9, 5],
-  [34, -5, 5],
+  [38, -7, 5],
   [0, -9, 5],
 ];
 export function district(light = false, growth = 0) {
@@ -226,7 +226,6 @@ export function district(light = false, growth = 0) {
         sites.some(([sx, sz]) => Math.abs(x - sx) < 3 && Math.abs(z - sz) < 3)
       )
         continue;
-      if (x === 40 && z === -9) continue;
       if (!near) {
         const h = 2 + rand() ** 3 * 21;
         const facade = pick([white, "#dde8de", "#c1dce1"]);
@@ -449,10 +448,10 @@ export function district(light = false, growth = 0) {
     put(-10 + i * 0.45, paving, school.south, 0.22, 0.008, width, "#ffee91");
   // Clear entrances leave headroom under the awnings.
   function entrance(x: number, z: number, tone: string) {
-    put(x, 0.17, z, 1.65, 1.06, 0.19, "#214e5b");
-    put(x, 1.2, z + 0.25, 2.5, 0.12, 0.86, tone);
+    put(x, 0.17, z, 1.65, 1.255, 0.19, "#214e5b");
+    put(x, 1.42, z + 0.25, 2.5, 0.12, 0.86, tone);
     for (const sign of [-1, 1])
-      put(x + 0.72 * sign, 0.17, z + 0.1, 0.085, 1.05, 0.09, white);
+      put(x + 0.72 * sign, 0.17, z + 0.1, 0.085, 1.255, 0.09, white);
   }
   entrance(-22, 30, "#ffad41");
   entrance(0, 29.93, "#ef8531");
