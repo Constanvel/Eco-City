@@ -14,6 +14,7 @@ import {
   Users,
   MapPin,
   Leaf,
+  CircleHelp,
 } from "lucide-react";
 import "@fontsource-variable/plus-jakarta-sans/index.css";
 import { pages, routes, publicPages, match, type Page } from "./catalog";
@@ -25,6 +26,9 @@ import "./pages.css";
 import "./play.css";
 import "./experience.css";
 import "./hybrid.css";
+import "./introduction.css";
+import Introduction from "./Introduction";
+import { useOrientation, type Advance } from "./orientation";
 
 const Activity = lazy(() => import("./Activity"));
 const MapView = lazy(() => import("./MapView"));
@@ -98,6 +102,43 @@ function Directory({ all = false }: { all?: boolean }) {
     </Dialog.Root>
   );
 }
+function GuideHelp({ advance }: { advance: Advance }) {
+  const replay = (phase: "intro" | "tour") => advance({ phase, step: 1 });
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger
+        className="round guide-help"
+        aria-label="Panduan EcoCity"
+        title="Panduan EcoCity"
+      >
+        <CircleHelp />
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="overlay" />
+        <Dialog.Content className="sheet guide-sheet">
+          <div className="line">
+            <Dialog.Title>Panduan EcoCity</Dialog.Title>
+            <Dialog.Close aria-label="Tutup" className="round">
+              <X />
+            </Dialog.Close>
+          </div>
+          <Dialog.Description>
+            Pilih penanda kota atau cari nama tempat untuk membuka aktivitas.
+            Jalur Belajar bisa kamu coba sebagai tamu.
+          </Dialog.Description>
+          <p>Mengulang panduan tidak mengubah profil atau XP.</p>
+          <Dialog.Close className="primary" onClick={() => replay("tour")}>
+            Ulangi panduan kota <Compass />
+          </Dialog.Close>
+          <Dialog.Close className="secondary" onClick={() => replay("intro")}>
+            Ulangi perkenalan
+          </Dialog.Close>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
 function Home() {
   return (
     <>
@@ -151,6 +192,9 @@ function App() {
   const location = useLocation();
   const path = location.pathname.slice(1);
   const page = routes.find((k) => k === path) ?? "home";
+  const { journey, advance } = useOrientation(
+    (path === "" || path === "home") && !location.search,
+  );
   const user = useDemo((s) => s.active),
     navigate = useNavigate();
   const restricted =
@@ -172,6 +216,8 @@ function App() {
     page === key ||
     (key === "learn" &&
       ["ideas", "sorting", "impact", "articles", "categories"].includes(page));
+  if (journey.phase === "intro")
+    return <Introduction step={journey.step} advance={advance} />;
   const profile = user ? "profile" : "dashboard";
   return (
     <>
@@ -192,6 +238,9 @@ function App() {
               ))}
             </nav>
             <div className="actions">
+              {(path === "" || path === "home") && !location.search && (
+                <GuideHelp advance={advance} />
+              )}
               <Directory />
               <Link className="primary" to={"/" + profile}>
                 <UserRound />
@@ -229,7 +278,7 @@ function App() {
                 </button>
                 <Directory all />
               </div>
-              <h1>
+              <h1 tabIndex={-1}>
                 {restricted
                   ? "Masuk ke EcoCity"
                   : page === "learn"

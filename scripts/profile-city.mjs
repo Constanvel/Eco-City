@@ -15,6 +15,7 @@ await page.addInitScript(() => {
   };
 });
 await page.goto("http://127.0.0.1:4181/");
+await page.getByRole("button", { name: "Lewati Perkenalan" }).click();
 await page.locator(".marker").first().waitFor({ state: "attached" });
 await page.waitForTimeout(1400);
 for (let mode of ["default", "economy"]) {
