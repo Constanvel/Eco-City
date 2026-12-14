@@ -19,18 +19,19 @@ function Stage({
   choose,
   visible,
   light,
+  growth,
   markers,
   fail,
 }: SceneProps & { markers: HTMLButtonElement[] }) {
   const { camera, gl, invalidate, size, setDpr } = useThree();
   useEffect(() => {
     if (camera instanceof T.PerspectiveCamera) {
-      camera.fov = size.width < 680 ? 49 : 37;
+      camera.fov = size.width < 680 ? 55 : 37;
       camera.updateProjectionMatrix();
       invalidate();
     }
   }, [size.width, camera, invalidate]);
-  const model = useMemo(() => district(light), [light]);
+  const model = useMemo(() => district(light, growth), [light, growth]);
   const orbit = useMemo(() => new OrbitControls(camera), [camera]);
   const fly = useRef<null | {
     from: T.Vector3;
@@ -49,7 +50,8 @@ function Stage({
     orbit.minPolarAngle = 0.35;
     orbit.minDistance = 16;
     orbit.maxDistance = 104;
-    orbit.maxTargetRadius = 48;
+    orbit.maxTargetRadius = 40;
+    orbit.screenSpacePanning = false;
     orbit.enableDamping = !reduced();
     orbit.dampingFactor = 0.2;
     const redraw = () => invalidate();
@@ -122,8 +124,8 @@ function Stage({
     const target = origin.clone();
     let to = from.clone();
     if (cmd === "reset") {
-      target.set(0, 4, 0);
-      to.set(32, 36, 54);
+      target.set(-6, 3, 6);
+      to.set(26, 37, 60);
     } else if (typeof cmd === "string") {
       const offset = from.clone().sub(origin);
       to = target
@@ -140,6 +142,7 @@ function Stage({
     } else {
       const [x, z] = sites[spots.indexOf(cmd)];
       target.set(x, 2, z);
+      if (gl.domElement.clientWidth > 850) target.add(new T.Vector3(-3, 0, 2));
       to = target.clone().add(new T.Vector3(13, 14, 20));
     }
     fly.current = {
@@ -151,7 +154,7 @@ function Stage({
     };
     initialized.current = true;
     invalidate();
-  }, [action, camera, orbit, invalidate]);
+  }, [action, camera, orbit, invalidate, gl]);
   useFrame((_, delta) => {
     const tween = fly.current;
     if (tween) {
@@ -172,7 +175,9 @@ function Stage({
     }
     const occupied: { x: number; y: number; width: number }[] = [];
     sites.forEach(([x, z, h], i) => {
-      const v = new T.Vector3(x, h, z).project(camera),
+      const v = new T.Vector3(x, i === 6 && growth >= 2 ? 7 : h, z).project(
+          camera,
+        ),
         el = markers[i];
       if (!el) return;
       el.style.transform =
@@ -184,9 +189,9 @@ function Stage({
       const px = ((1 + v.x) * size.width) / 2,
         py = ((1 - v.y) * size.height) / 2;
       const underTools =
-        px > size.width - (size.width < 850 ? 72 : 156) &&
-        py > size.height - 245;
-      const edge = size.width <= 850 ? (i === 1 ? 64 : 23) : 85;
+        px > size.width - (size.width <= 850 ? 85 : 190) &&
+        py > size.height - 320;
+      const edge = size.width <= 850 ? (i === 1 || selected ? 66 : 23) : 85;
       const overlaps = occupied.some(
         (p) => Math.abs(p.x - px) < p.width + edge && Math.abs(p.y - py) < 53,
       );
@@ -194,9 +199,19 @@ function Stage({
         px < edge ||
         px > size.width - edge ||
         py < 75 ||
+        (!selected &&
+          py < (size.width <= 850 ? 214 : 235) &&
+          px <
+            (size.width <= 850
+              ? 375
+              : Math.max(size.width * 0.055, (size.width - 1340) / 2) + 448)) ||
         py > size.height ||
         overlaps ||
         underTools ||
+        (!selected &&
+          px < (size.width <= 850 ? 280 : 430) &&
+          py > size.height - 125) ||
+        (!selected && px > size.width - 340 && py < 165 && size.width > 850) ||
         v.z > 1
           ? "hidden"
           : "visible";

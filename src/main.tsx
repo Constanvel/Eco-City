@@ -24,6 +24,7 @@ import "./style.css";
 import "./pages.css";
 import "./play.css";
 import "./experience.css";
+import "./hybrid.css";
 
 const Activity = lazy(() => import("./Activity"));
 const MapView = lazy(() => import("./MapView"));

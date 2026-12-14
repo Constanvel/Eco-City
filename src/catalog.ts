@@ -1,6 +1,7 @@
 import {
   BookOpen,
   Landmark,
+  Flower2,
   Recycle,
   Trees,
   Users,
@@ -104,6 +105,14 @@ export const spots = [
     color: "#058f9a",
     type: "Learn",
     text: "Ikuti langkah pemilahan sesuai jenis sampah.",
+  },
+  {
+    title: "Kebun Warga",
+    key: "garden",
+    icon: Flower2,
+    color: "#cb4c56",
+    type: "Act",
+    text: "Lihat perkembangan taman virtual dari belajar dan mengikuti misi.",
   },
 ] as const;
 export type Spot = (typeof spots)[number];
