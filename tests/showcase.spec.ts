@@ -95,6 +95,7 @@ test("quiz, reports, community, search and saved articles", async ({
 });
 test("3D scene, landmark actions, controls and map", async ({ page: p }) => {
   await p.goto("/");
+  await p.getByRole("button", { name: "Lewati Perkenalan" }).click();
   await expect(p.locator(".world canvas")).toBeVisible();
   await p.getByTitle("Layar penuh", { exact: true }).click();
   await p.getByTitle("Perbesar").click();
@@ -191,6 +192,7 @@ test("mobile touch and keyboard navigation", async ({ browser, baseURL }) => {
     if (m.type() === "error") errors.push(m.text());
   });
   await phone.goto("/");
+  await phone.getByRole("button", { name: "Lewati Perkenalan" }).tap();
   await phone.locator('.marker[aria-label="Bank Sampah"]').tap();
   await expect(phone.locator(".place h2")).toHaveText("Bank Sampah");
   await phone.locator(".place a").tap();
@@ -218,6 +220,7 @@ test("fallback list without WebGL", async ({ page: p }) => {
     });
   });
   await p.goto("/");
+  await p.getByRole("button", { name: "Lewati Perkenalan" }).click();
   await p
     .locator(".locations button")
     .filter({ hasText: "Bank Sampah" })

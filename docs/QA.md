@@ -10,7 +10,7 @@ Build statis Vite diuji pada Windows, Node.js 24.16.0 dan npm 12.2.0. Pengujian 
 | --- | --- |
 | ESLint dan TypeScript | Lolos |
 | Vitest | 10 tes untuk kuis, catatan, fasilitas peta, filter, progres, hari beruntun, kegagalan penyimpanan, profil serta reset |
-| Playwright | 12 skenario, termasuk navigasi dan validasi data lokal |
+| Playwright | 18 skenario, termasuk navigasi dan validasi data lokal |
 | Vite | Build produksi berhasil dengan peringatan ukuran modul kota dan peta |
 
 ## Skenario browser
@@ -28,11 +28,15 @@ Build statis Vite diuji pada Windows, Node.js 24.16.0 dan npm 12.2.0. Pengujian 
 11. Di viewport sentuh 360 × 740, coba latihan tamu, masuk, selesaikan 12 pelajaran dan periksa empat lencana serta 160 XP setelah muat ulang.
 12. Buka profil versi lama tanpa riwayat pelajaran. Pastikan nilai kuis dan berat tersimpan tetap ada, kosongkan kalkulator tanpa mengubah catatan, lalu buka peta dengan filter organik dari materi.
 
+Enam skenario tambahan menguji [perkenalan dan tur Eco Guide](ONBOARDING.md), termasuk pemulihan sesi, akses tamu, keyboard, sentuhan, perubahan layar, kompatibilitas profil, penyimpanan bermasalah dan WebGL yang tidak tersedia.
+
 Lihat [galeri dan tur demo](HYBRID.md) untuk tangkapan layar dari browser. Sesi tangkapan layar menggunakan profil simulasi terpisah dari data pengguna.
 
 Regresi yang ditemukan saat pengembangan mencakup efek tekan yang menggeser posisi penanda peta sebelum klik selesai, label fasilitas di bawah tombol kamera, dan pepohonan di kanal. Perbaikan mencakup pengecualian efek skala, pemeriksaan posisi layar, dan pembatasan vegetasi di tepi air.
 
-## Profil performa
+## Profil performa sebelum perkenalan
+
+Angka di bawah berasal dari pengujian kota hybrid sebelumnya. Untuk perbandingan pada mesin dan sesi pengembangan tur yang sama, lihat [pengukuran onboarding](ONBOARDING.md#performa).
 
 Pengukuran pada build produksi menggunakan Edge 159.0.4402.55 headless, viewport 1440 × 940. Kamera diputar menggunakan drag horizontal selama sekitar lima detik. Skrip menghitung interval requestAnimationFrame yang memuat setidaknya satu drawElementsInstanced, lalu membandingkannya dengan perubahan posisi penanda.
 

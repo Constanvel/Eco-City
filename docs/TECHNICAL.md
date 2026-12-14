@@ -6,6 +6,8 @@
 
 ## Alur presentasi
 
+Untuk pengunjung baru, [Eco Guide](ONBOARDING.md) memperkenalkan kota lebih dulu. Statusnya berada di `ecocity-onboarding-v1` dan terpisah dari `ecocity-showcase-v1`. Reset Demo Data hanya memengaruhi data demo. Gunakan Panduan EcoCity di beranda untuk memulai tur lagi.
+
 1. Di Jelajahi, seret kota untuk mengorbit, gunakan tombol zoom atau roda mouse, dan geser dengan tombol kanan untuk pan. Pada layar sentuh, gunakan satu jari untuk memutar dan dua jari untuk pan atau pinch. Ikon layar penuh memperluas kota hingga memenuhi viewport. Tombol panah melingkar mengembalikan kamera.
 2. Pilih Bank Sampah di kota. Buka peta, aktifkan perspektif 3D, lalu pilih material dan penanda. Fasilitas, alamat, kontak, dan koordinat adalah data demo.
 3. Di Belajar, coba jalur empat dunia. Di Latihan bebas, pilih salah satu prinsip 3R dan cocokkan dengan contoh. Buka Panduan Memilah, seret atau pilih wadah untuk setiap benda. Panduan referensi dapat dibuka sejak awal. Buka kuis, masuk sebagai Ayu, lalu jawab lima pertanyaan. Periksa poin di Dashboard, lalu buka Peringkat dan Koleksi lencana.

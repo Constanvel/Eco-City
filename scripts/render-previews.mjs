@@ -10,6 +10,7 @@ const page = await browser.newPage({
   reducedMotion: "reduce",
 });
 await page.goto("http://localhost:5173/");
+await page.getByRole("button", { name: "Lewati Perkenalan" }).click();
 await page.locator(".marker").first().waitFor({ state: "attached" });
 await page.addStyleTag({
   content:

@@ -1,12 +1,5 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import {
-  Component,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { district, sites } from "./district";
@@ -21,6 +14,8 @@ function Stage({
   light,
   growth,
   markers,
+  spotlight,
+  onMove,
   fail,
 }: SceneProps & { markers: HTMLButtonElement[] }) {
   const { camera, gl, invalidate, size, setDpr } = useThree();
@@ -68,6 +63,16 @@ function Stage({
       el.removeEventListener("webglcontextlost", fail);
     };
   }, [orbit, gl, invalidate, fail]);
+  useEffect(() => {
+    if (!onMove) return;
+    // Only acknowledge a change following an OrbitControls gesture, not a fly-to.
+    const listen = () => orbit.addEventListener("change", onMove);
+    orbit.addEventListener("start", listen);
+    return () => {
+      orbit.removeEventListener("start", listen);
+      orbit.removeEventListener("change", onMove);
+    };
+  }, [orbit, onMove]);
   useEffect(() => () => model.dispose(), [model]);
   useEffect(() => {
     gl.shadowMap.enabled = !light;
@@ -170,7 +175,7 @@ function Stage({
   useEffect(() => {
     dirty.current = true;
     invalidate();
-  }, [selected, visible, invalidate, size]);
+  }, [selected, visible, invalidate, size, spotlight]);
   useFrame((_, delta) => {
     const tween = fly.current;
     if (tween) {
@@ -206,6 +211,7 @@ function Stage({
     lastProjection.current.copy(camera.projectionMatrix);
     dirty.current = false;
     const occupied: { x: number; y: number; width: number }[] = [];
+    let highlight = spotlight;
     sites.forEach(([x, z, h], i) => {
       const v = new T.Vector3(x, i === 6 && growth >= 2 ? 7 : h, z).project(
           camera,
@@ -247,8 +253,14 @@ function Stage({
         v.z > 1
           ? "hidden"
           : "visible";
-      if (!el.hidden && el.style.visibility === "visible")
-        occupied.push({ x: px, y: py, width: edge });
+      const shown = !el.hidden && el.style.visibility === "visible";
+      if (shown) occupied.push({ x: px, y: py, width: edge });
+      // Reuse visibility and collision checks rather than measuring the DOM per frame.
+      if (highlight && shown && px > 40 && px < size.width - 40) {
+        el.toggleAttribute("data-beacon", true);
+        highlight = false;
+      } else if (el.hasAttribute("data-beacon"))
+        el.removeAttribute("data-beacon");
     });
   });
   return (
@@ -302,18 +314,7 @@ function Stage({
     </>
   );
 }
-class Boundary extends Component<{ children: ReactNode; fail: () => void }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch() {
-    this.props.fail();
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
+
 export default function City(props: SceneProps) {
   const markers = useRef<HTMLButtonElement[]>([]);
   const [available] = useState(() => {
@@ -326,7 +327,7 @@ export default function City(props: SceneProps) {
   }, [available, props]);
   if (!available) return null;
   return (
-    <Boundary fail={props.fail}>
+    <>
       <Canvas
         frameloop="demand"
         shadows="basic"
@@ -358,6 +359,6 @@ export default function City(props: SceneProps) {
           </span>
         </button>
       ))}
-    </Boundary>
+    </>
   );
 }
