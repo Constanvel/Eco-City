@@ -4,9 +4,11 @@ Smart Waste Management & Education Platform
 
 > “Small Actions, Cleaner Cities, Better Future.”
 
-![Panorama EcoCity 3D](docs/hybrid/explore-1440.webp)
+![Panorama EcoCity 3D](docs/living-city/desktop.webp)
 
 Prototipe frontend interaktif untuk XI PPLG 3. Jelajahi tujuh lokasi di kota 3D atau pilih Semua fitur untuk membuka simulasi secara langsung. Sesi, foto, catatan, dan poin tersimpan di browser.
+
+Di tepi kanal, ikuti warga yang membawa paket ke Bank Sampah. Tombol jeda di sebelah pencarian menghentikan aktivitas kota. Mode hemat tetap menampilkan warga dengan jumlah lebih sedikit. Aktivitas otomatis tidak memberi XP.
 
 Mulai dari Pusat Edukasi untuk mencoba 12 pelajaran dalam empat dunia. Gunakan profil demo untuk menyimpan XP, laporkan misi, lalu kembali ke Kebun Warga untuk melihat perkembangan kota virtual.
 
@@ -16,6 +18,7 @@ Mulai dari Pusat Edukasi untuk mencoba 12 pelajaran dalam empat dunia. Gunakan p
 
 - [Menjalankan demo](#menjalankan-demo)
 - [Perkenalan Eco Guide dan tur kota](docs/ONBOARDING.md)
+- [Living City — rute warga, kontrol gerak dan perbandingan visual](docs/LIVING_CITY.md)
 - [Arsitektur dan panduan demo](docs/TECHNICAL.md)
 - [Pengujian dan performa](docs/QA.md)
 - [Audit 23 tampilan dan perbandingan desain](docs/UX.md)

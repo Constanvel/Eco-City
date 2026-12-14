@@ -2,7 +2,11 @@
 
 14 Desember 2026 · [Panduan teknis](TECHNICAL.md) · [README](../README.md) · [Audit visual](UX.md)
 
-## Cakupan
+## Living City
+
+Lihat [pengujian kota, perbandingan orbit dan rekaman visual](LIVING_CITY.md). Angka pada bagian selanjutnya adalah acuan sebelum penambahan warga.
+
+## Cakupan sebelum Living City
 
 Build statis Vite diuji pada Windows, Node.js 24.16.0 dan npm 12.2.0. Pengujian alur menggunakan Chromium headless dari Playwright dengan preferensi pengurangan gerak. Pengukuran orbit dilakukan terpisah di Edge dengan gerak aktif.
 

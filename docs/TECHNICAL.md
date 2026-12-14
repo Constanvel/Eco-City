@@ -36,6 +36,7 @@ Label disaring berdasarkan bidang pandang, tabrakan antarlabel, dan ruang kontro
 | src/main.tsx, src/catalog.ts | HashRouter, menu, akses publik, tautan fitur dan landmark. |
 | src/Explorer.tsx, src/City.tsx | Pencarian, penyaringan, panel lokasi, kontrol kamera, interpolasi dan proyeksi penanda ke layar. |
 | src/district.ts | Geometri, vegetasi, jalan, bangunan, bayangan, lalu lintas dan turbin. |
+| src/footpaths.ts, src/residents.ts, src/citizens.ts | Jaringan pejalan kaki, waktu kunjungan, pose dan instancing. Lihat [Living City](LIVING_CITY.md). |
 | src/MapView.tsx, src/bank/ | MapLibre, OpenFreeMap, GeoJSON cadangan, filter fasilitas, penanda dan panel detail. |
 | src/course.ts, src/Trail.tsx, src/Dashboard.tsx | Dunia, pelajaran, peta ilustrasi, tahapan kota, rekomendasi dan progres. |
 | src/Education.tsx, src/Sorting.tsx, src/materials.ts | Materi 3R, latihan pemilahan, referensi kategori dan artikel. |
@@ -63,7 +64,7 @@ Kuis memberi 20 poin per jawaban benar. Hanya peningkatan nilai tertinggi yang m
 
 ## Aset dan hosting
 
-Kota dibuat langsung dengan Three.js menggunakan tata letak deterministik, instancing per zona dan tekstur bayangan yang dibuat di browser. Pergantian rute melepaskan sumber daya kota sebelum peta digunakan. Mode hemat menurunkan resolusi, menyederhanakan vegetasi dan menonaktifkan gerak otomatis serta bayangan dinamis. Jika WebGL gagal, kota memakai gambar pratinjau dan daftar tujuan. Peta menyediakan daftar fasilitas yang dapat dipilih.
+Kota dibuat langsung dengan Three.js menggunakan tata letak deterministik, instancing per zona dan tekstur bayangan yang dibuat di browser. Pergantian rute melepaskan sumber daya kota sebelum peta digunakan. Mode hemat menurunkan resolusi, menyederhanakan vegetasi, menonaktifkan shadow map dan menghentikan turbin serta balon. Sembilan warga dan lalu lintas tetap bergerak dengan frekuensi lebih rendah. Gunakan Jeda animasi kota atau preferensi pengurangan gerak untuk menghentikan aktivitas otomatis. Jika WebGL gagal, kota memakai gambar pratinjau dan daftar tujuan. Peta menyediakan daftar fasilitas yang dapat dipilih.
 
 Empat WebP di public merupakan render kota proyek. Untuk membuat ulang, jalankan Vite pada localhost port 5173 dan jalankan `node scripts/render-previews.mjs` setelah memasang Chromium Playwright. Kota dan data fasilitas simulasi dibuat di proyek ini. Peta dasar daring memakai OpenFreeMap, OpenMapTiles dan OpenStreetMap dengan atribusi di layar. Distribusi statis menggunakan isi dist. Vercel dapat menggunakan preset Vite dengan build `npm run build` dan output `dist`. Aplikasi berjalan tanpa konfigurasi layanan peta atau variabel lingkungan.
 
