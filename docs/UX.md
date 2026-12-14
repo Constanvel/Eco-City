@@ -4,6 +4,8 @@
 
 ## Perbandingan visual
 
+Lihat [perkenalan dan tur kota](ONBOARDING.md) untuk audit kunjungan pertama setelah integrasi kota 3D dan Jalur Belajar.
+
 Perbandingan mencakup 20 rute katalog, dua tampilan akses profil dan detail artikel. Tangkapan layar menggunakan Edge dengan pengurangan gerak, profil fiktif dan data awal. Setiap gambar menampilkan area pertama yang terlihat pada ukuran yang sama. Versi awal berasal dari d46bc0c, dengan isi yang sama seperti hasil penggabungan PR #2.
 
 | Tampilan | Desktop 1280 × 850 | Ponsel 390 × 844 |

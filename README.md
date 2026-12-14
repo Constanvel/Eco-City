@@ -15,6 +15,7 @@ Mulai dari Pusat Edukasi untuk mencoba 12 pelajaran dalam empat dunia. Gunakan p
 ## Daftar Isi
 
 - [Menjalankan demo](#menjalankan-demo)
+- [Perkenalan Eco Guide dan tur kota](docs/ONBOARDING.md)
 - [Arsitektur dan panduan demo](docs/TECHNICAL.md)
 - [Pengujian dan performa](docs/QA.md)
 - [Audit 23 tampilan dan perbandingan desain](docs/UX.md)
@@ -44,7 +45,9 @@ npm ci
 npm run dev
 ```
 
-Buka alamat lokal yang dicetak Vite. Pilih Masuk, lalu Masuk demo sebagai Ayu. Pilih Profil → Reset Demo Data untuk memulai ulang seluruh profil di browser ini.
+Buka alamat lokal yang dicetak Vite. Pada kunjungan pertama, ikuti empat bab bersama Eco Guide atau pilih Lewati Perkenalan untuk langsung menjelajah. Ikon tanda tanya di beranda membuka panduan ulang.
+
+Pilih Masuk, lalu Masuk demo sebagai Ayu. Pilih Profil → Reset Demo Data untuk memulai ulang seluruh profil di browser ini.
 
 ```sh
 npm run lint

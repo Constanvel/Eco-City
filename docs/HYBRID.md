@@ -4,6 +4,8 @@
 
 ## Tur presentasi
 
+Mulai dari beranda setelah perkenalan. Pilih Jelajahi Sendiri di akhir [tur Eco Guide](ONBOARDING.md) untuk mengikuti skenario ini.
+
 1. Pilih Masuk → Masuk demo sebagai Ayu. Kembali ke Jelajahi dan pilih Pusat Edukasi di kota. Gunakan pencarian jika penanda berada di luar layar.
 2. Buka Jalur Belajar dan pilih Sisa bekal. Coba jawaban salah untuk membaca penjelasan, lalu pilih pemisahan menurut bahan. Pelajaran pertama memberi 10 XP dan menumbuhkan bunga.
 3. Pilih Lihat kebun 3D lalu Ambil misi. Laporkan satu kebiasaan dengan catatan atau foto lokal. Setiap laporan pertama memberi 25 XP. Rumah kaca muncul di kebun.
