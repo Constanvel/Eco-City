@@ -11,7 +11,7 @@ import {
   complete,
   login,
   reset,
-  stamp,
+  moment,
   sum,
   total,
   update,
@@ -144,7 +144,7 @@ function Quiz({ scores }: Pick<Data, "scores">) {
                       !update({
                         scores: [
                           ...scores,
-                          { score: quizScore(next), date: stamp() },
+                          { score: quizScore(next), ...moment() },
                         ],
                       })
                     )
@@ -199,9 +199,9 @@ function Challenge({ reports }: Pick<Data, "reports">) {
             <section
               className="panel stack"
               key={label}
-              style={tint([1, 2, 0, 4][i])}
+              style={tint([1, 2, 0, 4, 2, 0][i])}
             >
-              {i === 2 ? <Bin id={0} /> : <Item id={[1, 5, 6, 9][i]} />}
+              {i === 2 ? <Bin id={0} /> : <Item id={[1, 5, 6, 9, 8, 0][i]} />}
               <div className="line">
                 <h3>{label}</h3>
                 {report ? (
