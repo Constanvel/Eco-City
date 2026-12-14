@@ -1,4 +1,12 @@
-import { useCallback, lazy, Suspense, useEffect, useState } from "react";
+import {
+  Component,
+  type ReactNode,
+  useCallback,
+  lazy,
+  Suspense,
+  useEffect,
+  useState,
+} from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
@@ -20,7 +28,20 @@ import {
 import { spots, pages, match, type Spot } from "./catalog";
 import { stage, total, useDemo } from "./state";
 import { course, growth as gardens, level } from "./course";
+import CityGuide, { type TourProps } from "./CityGuide";
 import { Seed } from "./Art";
+class Boundary extends Component<{ children: ReactNode; fail: () => void }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.fail();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 const City = lazy(() => import("./City"));
 export type CameraAction = "reset" | "in" | "out" | Spot;
 export interface SceneProps {
@@ -31,8 +52,16 @@ export interface SceneProps {
   fail: () => void;
   light: boolean;
   growth: number;
+  spotlight: boolean;
+  onMove?: () => void;
 }
-export default function Explorer() {
+export default function Explorer({ step, advance }: TourProps) {
+  const [moved, setMoved] = useState(false);
+  const report = useCallback(() => setMoved(true), []);
+  function prepare() {
+    setMoved(false);
+    if (selected || menu || q || filter !== "Semua") reset();
+  }
   const [params] = useSearchParams();
   const focus = spots.find((s) => s.key === params.get("spot")) ?? null;
   const data = useDemo((s) => s.profiles[s.active]);
@@ -50,7 +79,10 @@ export default function Explorer() {
   });
   const [fallback, fail] = useState(false),
     [light, quality] = useState(false);
-  const unavailable = useCallback(() => fail(true), []);
+  const unavailable = useCallback(() => {
+    expand(false);
+    fail(true);
+  }, []);
   const visible = spots.filter(
     (s) =>
       (filter === "Semua" || filter === s.type) &&
@@ -73,10 +105,15 @@ export default function Explorer() {
   }
   useEffect(() => {
     const close = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (
+        e.key === "Escape" &&
+        !e.defaultPrevented &&
+        !document.querySelector('[role="dialog"]')
+      ) {
         if (menu) show(false);
         else if (selected) reset();
-        else expand(false);
+        else if (full) expand(false);
+        else if (step) advance({ phase: "skipped" });
       }
     };
     window.addEventListener("keydown", close);
@@ -85,9 +122,10 @@ export default function Explorer() {
       window.removeEventListener("keydown", close);
       document.body.classList.remove("immersive");
     };
-  }, [menu, full, selected]);
-  return (
+  }, [menu, full, selected, step, advance]);
+  const scene = (
     <section
+      data-tour={(!full && step) || undefined}
       className={
         "explorer" + (full ? " full" : "") + (fallback ? " fallback" : "")
       }
@@ -99,18 +137,22 @@ export default function Explorer() {
         onPointerDown={() => show(false)}
       >
         {!fallback && (
-          <Suspense
-            fallback={
-              <div className="loading" role="status">
-                Menyiapkan kota…
-              </div>
-            }
-          >
-            <City
-              {...{ action, selected, choose, visible, light, growth }}
-              fail={unavailable}
-            />
-          </Suspense>
+          <Boundary fail={unavailable}>
+            <Suspense
+              fallback={
+                <div className="loading" role="status">
+                  Menyiapkan kota…
+                </div>
+              }
+            >
+              <City
+                {...{ action, selected, choose, visible, light, growth }}
+                spotlight={step === 3 && !menu && !selected && !full}
+                onMove={step === 2 && !moved ? report : undefined}
+                fail={unavailable}
+              />
+            </Suspense>
+          </Boundary>
         )}
       </div>
       {!menu && !selected && !full && !fallback && (
@@ -250,10 +292,22 @@ export default function Explorer() {
         {!fallback && (
           <>
             <div>
-              <button title="Perbesar" onClick={() => send({ value: "in" })}>
+              <button
+                title="Perbesar"
+                onClick={() => {
+                  send({ value: "in" });
+                  if (step === 2) report();
+                }}
+              >
                 <Plus />
               </button>
-              <button title="Perkecil" onClick={() => send({ value: "out" })}>
+              <button
+                title="Perkecil"
+                onClick={() => {
+                  send({ value: "out" });
+                  if (step === 2) report();
+                }}
+              >
                 <Minus />
               </button>
             </div>
@@ -293,11 +347,19 @@ export default function Explorer() {
           </span>
         </Link>
       )}
-      {!fallback && !selected && (
+      {!fallback && !selected && !step && (
         <div className="hint">
           <Mouse /> Geser untuk memutar · Gulir untuk zoom
         </div>
       )}
     </section>
+  );
+  return (
+    <>
+      {scene}
+      {step > 0 && !full && (
+        <CityGuide {...{ step, advance, prepare, selected, moved, fallback }} />
+      )}
+    </>
   );
 }

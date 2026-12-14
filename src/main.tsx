@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, useEffect } from "react";
+import { useRef, useLayoutEffect, lazy, Suspense, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter, Link, useLocation, useNavigate } from "react-router-dom";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -27,6 +27,7 @@ import "./play.css";
 import "./experience.css";
 import "./hybrid.css";
 import "./introduction.css";
+import "./city-guide.css";
 import Introduction from "./Introduction";
 import { useOrientation, type Advance } from "./orientation";
 
@@ -103,7 +104,11 @@ function Directory({ all = false }: { all?: boolean }) {
   );
 }
 function GuideHelp({ advance }: { advance: Advance }) {
-  const replay = (phase: "intro" | "tour") => advance({ phase, step: 1 });
+  const leaving = useRef(false);
+  const replay = (phase: "intro" | "tour") => {
+    leaving.current = true;
+    advance({ phase, step: 1 });
+  };
   return (
     <Dialog.Root>
       <Dialog.Trigger
@@ -115,7 +120,13 @@ function GuideHelp({ advance }: { advance: Advance }) {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="overlay" />
-        <Dialog.Content className="sheet guide-sheet">
+        <Dialog.Content
+          className="sheet guide-sheet"
+          onCloseAutoFocus={(event) => {
+            if (leaving.current) event.preventDefault();
+            leaving.current = false;
+          }}
+        >
           <div className="line">
             <Dialog.Title>Panduan EcoCity</Dialog.Title>
             <Dialog.Close aria-label="Tutup" className="round">
@@ -139,10 +150,10 @@ function GuideHelp({ advance }: { advance: Advance }) {
   );
 }
 
-function Home() {
+function Home({ step, advance }: { step: number; advance: Advance }) {
   return (
     <>
-      <Explorer />
+      <Explorer step={step} advance={advance} />
       <div className="wrap home">
         <div className="line">
           <h2>Akses Cepat</h2>
@@ -207,7 +218,7 @@ function App() {
     ["bank", "Bank Sampah", MapPin],
     ["community", "Komunitas", Users],
   ] as const;
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.title = pages[page][0] + " — EcoCity";
     window.scrollTo(0, 0);
     document.querySelector(".viewport")?.scrollTo(0, 0);
@@ -251,7 +262,10 @@ function App() {
         </header>
         <main>
           {page === "home" ? (
-            <Home />
+            <Home
+              step={journey.phase === "tour" ? journey.step : 0}
+              advance={advance}
+            />
           ) : !restricted && page === "bank" ? (
             <div className="bank-page view-bank" key={page}>
               <Suspense

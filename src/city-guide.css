@@ -1,0 +1,272 @@
+.explorer[data-tour] {
+  height: clamp(510px, calc(100dvh - 264px), 820px);
+  min-height: 0;
+  --ring: 0 0 0 4px #fff, 0 0 0 8px #12674a, 0 6px 19px 11px #11362538;
+}
+.explorer[data-tour="1"]:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 4px #32895a;
+  z-index: 5;
+  pointer-events: none;
+}
+.explorer[data-tour="2"]:not(.fallback) .tools > div,
+.explorer[data-tour="2"]:not(.fallback)
+  .tools
+  > button[title="Atur ulang kamera"],
+.explorer[data-tour="2"].fallback .finder,
+.explorer[data-tour="3"] .marker[data-beacon] span,
+.explorer[data-tour="3"]:not(:has([data-beacon], .place, .locations)) .finder,
+.explorer[data-tour="3"] .locations,
+.explorer[data-tour="3"] .place,
+.explorer[data-tour="4"] .city-pass {
+  box-shadow: var(--ring);
+}
+.explorer[data-tour="3"] .marker[data-beacon] span,
+.explorer[data-tour="4"] .city-pass {
+  box-shadow:
+    0 0 0 5px #c6fb69,
+    0 0 0 9px #096543,
+    0 10px 18px 11px #11362544;
+}
+.explorer[data-tour="3"] .marker[data-beacon] span {
+  background: #113e30;
+  color: white;
+}
+header:has(+ main [data-tour="4"]) nav a[href="#/learn"],
+.viewport:has([data-tour="4"]) + .dock a[href="#/learn"] {
+  background: #d9f9b6;
+  box-shadow: inset 0 0 0 2px #106446;
+}
+.city-guide {
+  background: #fffdf4;
+  border-bottom: 1px solid #dae3d6;
+  padding: 22px 5%;
+  min-height: 174px;
+  display: grid;
+  align-items: center;
+}
+.guide-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(18px, 2vw, 36px);
+  width: min(100%, 1250px);
+  margin: auto;
+}
+.city-guide .seed {
+  width: clamp(78px, 8vw, 116px);
+  height: auto;
+}
+.guidance {
+  flex: 1;
+}
+.guidance h2 {
+  font-size: clamp(20px, 1.75vw, 28px);
+  margin: 6px 0;
+  outline: none;
+}
+.guidance p {
+  max-width: 64ch;
+  line-height: 1.52;
+  color: #405751;
+}
+.guide-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #126740;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.guide-label span {
+  background: #e1f2d6;
+  padding: 2px 10px;
+  border-radius: 16px;
+}
+.guide-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.guide-actions :is(a, button) {
+  min-height: 46px;
+}
+.skip-tour {
+  color: #376755;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0 8px;
+}
+.city-guide .round {
+  width: 46px;
+}
+.city-guide .round:hover {
+  background: #e1f2d6;
+}
+@media (max-width: 1100px) {
+  .city-guide {
+    padding: 18px 3%;
+  }
+  .guide-actions {
+    gap: 8px;
+  }
+  .guide-actions .primary,
+  .guide-actions .secondary {
+    padding: 12px 14px;
+  }
+  .guidance p {
+    font-size: 14px;
+  }
+}
+@media (max-width: 850px) {
+  .explorer[data-tour] {
+    height: clamp(
+      430px,
+      calc(100dvh - 394px - env(safe-area-inset-bottom)),
+      670px
+    );
+  }
+  .explorer[data-tour] .intro {
+    top: 14px;
+  }
+  .explorer[data-tour] .intro h1 {
+    font-size: 26px;
+    margin-bottom: 10px;
+  }
+  .explorer[data-tour] .intro p {
+    display: none;
+  }
+  .explorer[data-tour] .garden-pill {
+    top: 111px;
+  }
+  .explorer[data-tour]:has(.place) .tools {
+    display: flex;
+    top: 75px;
+    right: 4%;
+  }
+  .explorer[data-tour]:has(.place) .tools div {
+    display: flex;
+  }
+  .explorer[data-tour]:has(.place) .tools button + button {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+  .explorer[data-tour] .marker[data-beacon]:hover b {
+    display: none;
+  }
+  .explorer[data-tour] .marker[data-beacon][aria-label="Bank Sampah"]:hover b {
+    display: block;
+  }
+  .explorer[data-tour] .marker[data-beacon]:hover span {
+    scale: 1;
+  }
+  .explorer[data-tour]:has(.place) .place {
+    max-height: calc(100% - 210px);
+    overflow: auto;
+  }
+  .explorer[data-tour="2"]:not(.fallback) .tools > div,
+  .explorer[data-tour="2"]:not(.fallback)
+    .tools
+    > button[title="Atur ulang kamera"] {
+    box-shadow:
+      0 0 0 3px #c6fb69,
+      0 0 0 5px #0a6240;
+  }
+  .explorer[data-tour] .locations {
+    max-height: min(266px, 56vw, calc(100dvh - 150px));
+  }
+  .city-guide {
+    padding: 16px max(4.5%, env(safe-area-inset-right)) 18px;
+    min-height: 0;
+  }
+  .guide-body {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    max-width: 580px;
+  }
+  .city-guide .seed {
+    width: 66px;
+    align-self: start;
+    margin-top: 10px;
+  }
+  .guidance h2 {
+    font-size: 20px;
+    margin: 5px 0;
+  }
+  .guidance p {
+    font-size: 14px;
+    line-height: 1.46;
+  }
+  .guide-actions {
+    grid-column: 1/-1;
+  }
+  .city-guide {
+    scroll-margin-bottom: -24px;
+  }
+  .guide-actions .primary {
+    flex: 1;
+  }
+  .guide-label {
+    font-size: 11px;
+  }
+}
+@media (max-width: 480px) {
+  .guide-body {
+    position: relative;
+    display: block;
+  }
+  .city-guide .seed {
+    position: absolute;
+    width: 52px;
+    top: 0;
+    left: 0;
+    margin: 0;
+  }
+  .guide-label,
+  .guidance h2 {
+    padding-left: 64px;
+  }
+  .guidance h2 {
+    font-size: 18px;
+  }
+  .guidance p {
+    margin-top: 9px;
+    min-height: 4.38em;
+  }
+  .guide-actions {
+    margin-top: 12px;
+    gap: 6px;
+  }
+  .guide-actions :is(.primary, .secondary) {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+  .guide-actions a svg {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .guide-actions :is(.primary, .secondary) {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .guide-actions .round {
+    width: 40px;
+    min-height: 42px;
+    height: 42px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .city-guide {
+    animation: appear 0.24s ease-out;
+  }
+  .city-guide .seed {
+    animation: greet 0.5s ease-out;
+  }
+}

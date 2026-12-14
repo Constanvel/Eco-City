@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useCallback, useEffect, useState } from "react";
 
 type Journey =
   | { phase: "intro"; step: number }
@@ -35,7 +35,7 @@ function read(): Journey {
 export function useOrientation(home: boolean) {
   const [journey, set] = useState<Journey>(() => (home ? read() : skipped));
   const [restore, focus] = useState(false);
-  function advance(next: Journey) {
+  const advance = useCallback((next: Journey) => {
     set(next);
     focus(next.phase === "completed" || next.phase === "skipped");
     try {
@@ -43,17 +43,17 @@ export function useOrientation(home: boolean) {
     } catch {
       /* Session only */
     }
-  }
-  useEffect(() => {
+  }, []);
+  useLayoutEffect(() => {
     if (!home && (journey.phase === "tour" || journey.phase === "intro"))
       advance(skipped);
-  }, [home, journey.phase]);
+  }, [home, journey.phase, advance]);
   useEffect(() => {
     if (restore) {
       const target = document.querySelector<HTMLElement>(
         home ? ".guide-help" : "main h1",
       );
-      target?.focus({ preventScroll: true });
+      target?.focus();
       focus(false);
     }
   }, [restore, home]);
